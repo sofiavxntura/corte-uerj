@@ -6,7 +6,7 @@ Simulador e histórico de notas de corte. Projeto independente, sem vínculo com
 - `dados.csv`: cortes, vagas, chamados e reclassificações
 - `cursos.json`: cursos e provas específicas
 - `template.html`: interface
-- `build.py`: gera `public/index.html`
+- `build.py`: gera `public/index.html` (site) e `admin.html` (edição, uso local)
 - `vercel.json`: configuração do deploy
 
 ## Rodar
@@ -14,6 +14,9 @@ Simulador e histórico de notas de corte. Projeto independente, sem vínculo com
     python -m http.server 8000 --directory public
 
 Abra http://localhost:8000. No macOS ou Linux, use `python3`.
+
+## Editar dados
+Abra `admin.html` no navegador, cadastre na aba Dados, exporte e cole no `dados.csv`.
 
 ## Publicar uma mudança
     python build.py

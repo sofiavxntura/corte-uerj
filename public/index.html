@@ -51,7 +51,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 </style>
 <header><div class="in">
 <h1>Corte UERJ</h1><p>Simulador e histórico do Vestibular Estadual. Projeto independente, sem vínculo com a UERJ.</p>
-<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#pesos">Pesos</a><a href="#dados">Dados</a></nav>
+<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#pesos">Pesos</a><a href="#dados">Fontes</a></nav>
 </div></header>
 <main class="in">
 <section id="p-simulador">
@@ -87,22 +87,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 </section>
 
 <section id="p-dados" hidden>
-<form class="card" id="cad">
-<h2>Cadastrar um ano</h2>
-<div class="row">
-<label>Ano<select id="cano"></select></label><label>Curso<select id="ccurso"></select></label><label>Tipo de vaga<select id="cvaga"></select></label>
-<label>Nota de corte<input id="ccorte" inputmode="decimal" placeholder="ex.: 62,50"></label>
-<label>Vagas<input id="cvagas" type="number" min="0" step="1" placeholder="ex.: 50"></label>
-<label>Total de chamados<input id="ccham" type="number" min="0" step="1" placeholder="ex.: 80"></label>
-<label>A lista rodou até<select id="crodou"></select></label>
-</div>
-<div class="acoes"><button>Salvar</button></div><p class="muted" id="cmsg" role="status">Campos em branco mantêm o que já estava salvo. Os cadastros ficam só neste navegador.</p>
-</form>
-<div class="card"><h2>Importar ou exportar em lote</h2>
-<p class="muted">Uma linha por registro: <code>ano;curso;vaga;corte;vagas;chamados;rodou_ate</code>. Vaga: nr, rp, ni ou pcd. No corte, use - se ninguém foi classificado.</p>
-<textarea id="csv" aria-label="Linhas CSV" placeholder="2020;Medicina (Rio);nr;00,00;50;80;3ª reclassificação"></textarea>
-<div class="acoes"><button id="imp" type="button">Importar linhas</button><button id="exp" type="button" class="sec">Exportar dados.csv</button><button id="limpar" type="button" class="sec">Apagar meus cadastros</button></div>
-<p class="muted" id="msg" role="status"></p></div>
+
 <div class="card"><h2>Fontes</h2>
 <p>Regras e pesos: Edital do Exame Discursivo 2027, em cópia publicada pelo Vestibulando Web.</p>
 <p>Cortes de 2026: reprodução da SPES do documento da UERJ. Cortes de 2024: PDF da UERJ, com colunas de cotas a conferir. Documentos oficiais em vestibular.uerj.br.</p></div>
@@ -121,7 +106,8 @@ const norm=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
 const opts=l=>l.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");
 const tabela=(h,b,vazio)=>"<thead><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+(b.length?b.map(l=>"<tr>"+l.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join(""):`<tr><td colspan="${h.length}">${vazio||"Nenhum resultado."}</td></tr>`)+"</tbody>";
 // linha: [ano,curso,vaga,corte,vagas,chamados,rodou]; null = sem dado, "-" = sem classificado
-let extra=[];try{extra=JSON.parse(localStorage.getItem("extra2"))||[]}catch(e){}
+let extra=[];
+
 let mapa,anos;
 const chave=r=>r[0]+"|"+r[1]+"|"+r[2];
 function indexar(){mapa=new Map();for(const r of [...DATA.rows,...extra]){const o=mapa.get(chave(r));mapa.set(chave(r),o?r.map((x,i)=>x??o[i]):r)}
@@ -129,10 +115,8 @@ function indexar(){mapa=new Map();for(const r of [...DATA.rows,...extra]){const 
 const get=(a,c,v)=>mapa.get(a+"|"+c+"|"+v);
 const corte=r=>!r||r[3]==null?"sem dado":r[3]==="-"?"sem classificado":f(r[3]);
 const tem=r=>r&&typeof r[3]==="number";
-for(const id of ["curso","hcurso","ccurso"]){$(id).innerHTML=opts(nomes.map(n=>[n,n]));$(id).value="Medicina (Rio)"}
-for(const id of ["vaga","hvaga","cvaga"])$(id).innerHTML=opts(Object.entries(V));
-$("cano").innerHTML=opts(Array.from({length:12},(_,i)=>2027-i).map(a=>[a,a]));$("cano").value=2020;
-$("crodou").innerHTML=opts([["","Não informar"],...RODOU.map(x=>[x,x])]);
+for(const id of ["curso","hcurso"]){$(id).innerHTML=opts(nomes.map(n=>[n,n]));$(id).value="Medicina (Rio)"}
+for(const id of ["vaga","hvaga"])$(id).innerHTML=opts(Object.entries(V));
 $("eq").innerHTML=[["A",20],["B",15],["C",10],["D",5]].map(([l,p])=>`<label><input type="radio" name="eq" value="${p}" ${l==="B"?"checked":""}><span>${l}<small>${p} pts</small></span></label>`).join("");
 $("notas").innerHTML=[13,12,14].map((v,i)=>`<div class="nota"><label for="n${i}" id="l${i}"></label><input type="range" id="r${i}" min="0" max="20" step="0.25" value="${v}" aria-labelledby="l${i}"><input type="number" id="n${i}" min="0" max="20" step="0.25" value="${v}"></div>`).join("");
 let nota=null;
@@ -160,7 +144,9 @@ function simular(){
 }
 function historico(){
  const c=$("hcurso").value,v=$("hvaga").value,mesma=nota!=null&&c===$("curso").value;
- $("graf").innerHTML=anos.map(y=>{const r=get(y,c,v);return `<div class="col">${tem(r)?f(r[3]):"–"}<div class="plot">${tem(r)?`<i style="height:${r[3]}%"></i>`:""}${mesma&&comparavel(y)?`<u style="bottom:${nota}%"></u>`:""}</div>${y}</div>`}).join("");
+ $("graf").innerHTML=anos.map(y=>{const r=get(y,c,v);return `<div class="col">${tem(r)?f(r[3]):"–"}<div class="plot">${tem(r)?`<i data-altura="${r[3]}"></i>`:""}${mesma&&comparavel(y)?`<u data-base="${nota}"></u>`:""}</div>${y}</div>`}).join("");
+ for(const e of $("graf").querySelectorAll("[data-altura]"))e.style.height=e.dataset.altura+"%";
+ for(const e of $("graf").querySelectorAll("[data-base]"))e.style.bottom=e.dataset.base+"%";
  $("legenda").textContent="Escala de 0 a 100. De 2021 a 2023 o vestibular teve outro formato, por isso o padrão compara com 2019 e 2020."+(mesma?` A linha tracejada é a sua nota simulada (${f(nota)}).`:"");
  const nd=x=>x==null?"sem dado":esc(x);
  $("det").innerHTML=tabela(["Ano","Corte","Vagas","Chamados","A lista rodou até"],[...anos].reverse().map(y=>{const r=get(y,c,v);return [y,corte(r),nd(r?.[4]),nd(r?.[5]),nd(r?.[6])]}));
@@ -178,24 +164,7 @@ $("curso").onchange=()=>{$("hcurso").value=$("curso").value;simular();historico(
 $("vaga").onchange=()=>{$("hvaga").value=$("vaga").value;simular();historico()};
 $("hcurso").onchange=$("hvaga").onchange=$("busca").oninput=historico;
 $("pbusca").oninput=pesos;
-// valida uma linha de texto; devolve null se houver erro
-function ler([a,c,v,co="",vg="",ch="",ro=""]){
- const x=co===""?null:co==="-"?"-":Number(co.replace(",",".")),int=s=>s===""?null:/^\d+$/.test(s)?+s:NaN,p=int(vg),q=int(ch);
- const ok=/^20\d\d$/.test(a)&&Object.hasOwn(DATA.courses,c)&&Object.hasOwn(V,v)&&(x===null||x==="-"||(x>=0&&x<=100))&&!Number.isNaN(p)&&!Number.isNaN(q)&&[x,p,q,ro||null].some(y=>y!==null);
- return ok?[+a,c,v,x,p,q,ro||null]:null}
-function salvar(novos){extra.push(...novos);let ok=true;try{localStorage.setItem("extra2",JSON.stringify(extra))}catch(e){ok=false}tudo();return ok?"":" O navegador não permitiu salvar; some ao recarregar."}
-$("cad").onsubmit=e=>{e.preventDefault();
- const r=ler(["cano","ccurso","cvaga","ccorte","cvagas","ccham","crodou"].map(i=>$(i).value.trim()));
- if(!r){$("cmsg").textContent="Preencha ao menos um dado e use um corte de 0 a 100.";return}
- $("cmsg").textContent="Registro salvo."+salvar([r]);for(const i of ["ccorte","cvagas","ccham","crodou"])$(i).value=""};
-$("imp").onclick=()=>{const novos=[],erros=[];
- $("csv").value.split("\n").forEach((l,i)=>{if(!l.trim()||/^ano;/i.test(l))return;const r=ler(l.split(";").map(s=>s.trim()));r?novos.push(r):erros.push(i+1)});
- $("msg").textContent=`${novos.length} linha(s) importada(s).`+(erros.length?` Corrija as linhas ${erros.join(", ")}.`:"")+salvar(novos)};
-$("exp").onclick=()=>{const l=[...mapa.values()].sort((p,q)=>p[0]-q[0]||p[1].localeCompare(q[1],"pt")).map(r=>r.map((x,i)=>x==null?"":i===3&&typeof x==="number"?x.toFixed(2).replace(".",","):x).join(";"));
- const t=["ano;curso;vaga;corte;vagas;chamados;rodou_ate",...l].join("\n");$("csv").value=t;$("csv").select();
- navigator.clipboard?.writeText(t).then(()=>$("msg").textContent="Dados copiados. Cole no arquivo dados.csv.",()=>$("msg").textContent="Copie o texto selecionado e cole no arquivo dados.csv.")};
-let confirmar=false;
-$("limpar").onclick=()=>{if(!confirmar){confirmar=true;$("limpar").textContent="Confirmar exclusão";return}confirmar=false;$("limpar").textContent="Apagar meus cadastros";extra=[];salvar([]);$("msg").textContent="Cadastros apagados."};
+
 addEventListener("hashchange",aba);tudo();pesos();aba();
 </script>
 
