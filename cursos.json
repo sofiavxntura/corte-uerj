@@ -1,0 +1,330 @@
+{
+"Ciências Econômicas (Rio)": [
+"Matemática",
+"História"
+],
+"Arquitetura e Urbanismo (Petrópolis)": [
+"História",
+"Matemática"
+],
+"Design (Rio)": [
+"História",
+"Língua Estrangeira"
+],
+"Relações Internacionais (Rio)": [
+"História",
+"Língua Estrangeira"
+],
+"Ciências Atuariais (Rio)": [
+"Matemática",
+"Física"
+],
+"Ciência da Computação (Rio)": [
+"Matemática",
+"Física"
+],
+"Ciência da Computação (Zona Oeste)": [
+"Matemática",
+"Física"
+],
+"Engenharia Ambiental e Sanitária (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia Cartográfica e de Agrimensura (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia Civil (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia Computacional (Resende)": [
+"Matemática",
+"Física"
+],
+"Engenharia de Computação (Nova Friburgo)": [
+"Matemática",
+"Física"
+],
+"Engenharia de Computação (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia Eletrônica, Automática e Sistemas Inteligentes (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia de Energias Renováveis (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia de Materiais (Zona Oeste)": [
+"Matemática",
+"Física"
+],
+"Engenharia de Produção (Resende)": [
+"Matemática",
+"Física"
+],
+"Engenharia de Produção (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia de Produção (Zona Oeste)": [
+"Matemática",
+"Física"
+],
+"Engenharia Elétrica (Rio)": [
+"Matemática",
+"Física"
+],
+"Engenharia Mecânica (Nova Friburgo)": [
+"Matemática",
+"Física"
+],
+"Engenharia Mecânica (Resende)": [
+"Matemática",
+"Física"
+],
+"Engenharia Mecânica (Rio)": [
+"Matemática",
+"Física"
+],
+"Estatística (Rio)": [
+"Matemática",
+"Física"
+],
+"Física (Rio)": [
+"Matemática",
+"Física"
+],
+"Matemática (Duque de Caxias)": [
+"Matemática",
+"Física"
+],
+"Matemática (Rio)": [
+"Matemática",
+"Física"
+],
+"Matemática (São Gonçalo)": [
+"Matemática",
+"Física"
+],
+"Tecnologia em Construção Naval (Zona Oeste)": [
+"Matemática",
+"Física"
+],
+"Administração (Rio)": [
+"Matemática",
+"Língua Portuguesa e Literaturas"
+],
+"Ciências Contábeis (Rio)": [
+"Matemática",
+"Língua Portuguesa e Literaturas"
+],
+"Análise e Desenvolvimento de Sistemas (Zona Oeste)": [
+"Matemática",
+"Língua Portuguesa e Literaturas"
+],
+"Ciências Biológicas (Rio)": [
+"Biologia",
+"Química"
+],
+"Ciências Biológicas (São Gonçalo)": [
+"Biologia",
+"Química"
+],
+"Ciências Biológicas (Zona Oeste)": [
+"Biologia",
+"Química"
+],
+"Educação Física (Rio)": [
+"Biologia",
+"Química"
+],
+"Enfermagem (Rio)": [
+"Biologia",
+"Química"
+],
+"Fisioterapia (Rio)": [
+"Biologia",
+"Química"
+],
+"Medicina (Cabo Frio)": [
+"Biologia",
+"Química"
+],
+"Medicina (Rio)": [
+"Biologia",
+"Química"
+],
+"Nutrição (Rio)": [
+"Biologia",
+"Química"
+],
+"Odontologia (Rio)": [
+"Biologia",
+"Química"
+],
+"Arqueologia (Rio)": [
+"História",
+"Geografia"
+],
+"Ciências Sociais (Rio)": [
+"História",
+"Geografia"
+],
+"Filosofia (Rio)": [
+"História",
+"Geografia"
+],
+"História (Rio)": [
+"História",
+"Geografia"
+],
+"História (São Gonçalo)": [
+"História",
+"Geografia"
+],
+"História (Duque de Caxias)": [
+"História",
+"Geografia"
+],
+"Pedagogia (Duque de Caxias)": [
+"História",
+"Geografia"
+],
+"Pedagogia (São Gonçalo)": [
+"História",
+"Geografia"
+],
+"Serviço Social (Rio)": [
+"História",
+"Geografia"
+],
+"Artes Visuais (Rio)": [
+"Língua Portuguesa e Literaturas",
+"História"
+],
+"Direito (Rio)": [
+"Língua Portuguesa e Literaturas",
+"História"
+],
+"História da Arte (Rio)": [
+"Língua Portuguesa e Literaturas",
+"História"
+],
+"Jornalismo (Rio)": [
+"Língua Portuguesa e Literaturas",
+"História"
+],
+"Relações Públicas (Rio)": [
+"Língua Portuguesa e Literaturas",
+"História"
+],
+"Engenharia Química (Resende)": [
+"Química",
+"Matemática"
+],
+"Engenharia Química (Rio)": [
+"Química",
+"Matemática"
+],
+"Geografia (Cabo Frio)": [
+"Geografia",
+"História"
+],
+"Geografia (Duque de Caxias)": [
+"Geografia",
+"História"
+],
+"Geografia (Rio)": [
+"Geografia",
+"História"
+],
+"Geografia (São Gonçalo)": [
+"Geografia",
+"História"
+],
+"Turismo (Rio)": [
+"Geografia",
+"História"
+],
+"Geologia (Rio)": [
+"Matemática",
+"Química"
+],
+"Engenharia Metalúrgica (Zona Oeste)": [
+"Matemática",
+"Química"
+],
+"Letras: Inglês/Literaturas (Rio)": [
+"Língua Estrangeira",
+"Língua Portuguesa e Literaturas"
+],
+"Letras: Português/Alemão (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras: Português/Espanhol (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras: Português/Francês (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras: Português/Grego (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras: Português/Italiano (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras: Português/Japonês (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras: Português/Latim (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras: Português/Literaturas (Rio)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Letras (São Gonçalo)": [
+"Língua Portuguesa e Literaturas",
+"Língua Estrangeira"
+],
+"Psicologia (Rio)": [
+"História",
+"Biologia"
+],
+"Química (Rio)": [
+"Química",
+"Física"
+],
+"Pedagogia (Rio)": [
+"História",
+"Língua Portuguesa e Literaturas"
+],
+"Cinema e Audiovisual (Duque de Caxias)": [
+"História",
+"Língua Portuguesa e Literaturas"
+],
+"Farmácia (Zona Oeste)": [
+"Química",
+"Biologia"
+],
+"Ciências Ambientais (Cabo Frio)": [
+"Geografia",
+"Matemática"
+],
+"Oceanografia (Rio)": [
+"Matemática",
+"Biologia"
+]
+}

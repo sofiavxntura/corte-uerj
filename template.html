@@ -1,0 +1,198 @@
+<title>Corte UERJ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* layout: faixa escura com abas em pílula; cartões sobrepostos; simulador com placar fixo ao lado */
+:root{--bg:#f3f5fb;--surface:#fff;--soft:#edf1fa;--fg:#101830;--muted:#5b6684;--line:#e0e5f2;--accent:#2f55e6;--on:#fff;--hero:#101a3d;--herofg:#fff;--heromuted:#aab6e0;--ok:#0b7a55;--okbg:#dcf5ea;--bad:#b42318;--badbg:#fde7e5;--shadow:0 8px 28px rgba(20,32,80,.08);
+--display:Sora,system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f1f;--surface:#131a30;--soft:#1b2440;--fg:#edf0fa;--muted:#9ba6c8;--line:#27314f;--accent:#8aa2ff;--on:#0a0f1f;--hero:#151f45;--ok:#5ed7a6;--okbg:#10352a;--bad:#ff9b91;--badbg:#42191c;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1f;--surface:#131a30;--soft:#1b2440;--fg:#edf0fa;--muted:#9ba6c8;--line:#27314f;--accent:#8aa2ff;--on:#0a0f1f;--hero:#151f45;--ok:#5ed7a6;--okbg:#10352a;--bad:#ff9b91;--badbg:#42191c;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
+.in{max-width:66rem;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--hero);color:var(--herofg);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:72px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em}h2{font-size:1.05rem;margin-bottom:10px;letter-spacing:-.01em}
+header p{margin:4px 0 20px;color:var(--heromuted)}
+nav{display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:16px;background:rgba(255,255,255,.09)}
+nav a{padding:8px 18px;border-radius:11px;color:var(--heromuted);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--herofg)}nav a[aria-current]{background:#fff;color:#101a3d}
+main.in{margin-top:-44px;padding-bottom:48px}section{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:16px;align-items:start}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:14px}
+label,legend{display:block;font-weight:600;font-size:.85rem;min-width:0}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:500;color:var(--fg);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:11px 12px}
+input[type=range]{padding:0;background:none;accent-color:var(--accent);margin:0}
+code{overflow-wrap:anywhere}
+textarea{min-height:8rem;font:13px/1.5 ui-monospace,monospace}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:12px;padding:11px 18px;background:var(--accent);color:var(--on)}
+button.sec{background:var(--soft);color:var(--fg)}.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0 0 18px}.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.seg label{position:relative}.seg input{position:absolute;opacity:0;margin:0}
+.seg span{display:block;text-align:center;padding:8px 0;border-radius:12px;background:var(--soft);cursor:pointer;font:800 1.15rem var(--display)}
+.seg small{display:block;font:500 .72rem var(--body)}.seg input:checked+span{background:var(--accent);color:var(--on)}.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.nota{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;gap:4px 14px;align-items:center;margin-bottom:16px}.nota label{grid-column:1/-1}.nota input[type=number]{margin:0;text-align:center}
+@media (min-width:760px){.placar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}}
+.score{font:800 4.2rem/1.1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.score small{font-size:1rem;color:var(--muted);letter-spacing:0}
+.meter{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.muted{color:var(--muted);font-size:.85rem;margin:8px 0 0}.bad{color:var(--bad);font-weight:600;margin:8px 0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:.82rem;background:var(--soft);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.no{background:var(--badbg);color:var(--bad)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{font-size:.75rem;color:var(--muted);font-weight:600}tbody tr:last-child td{border:0}
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:16px}
+.col{text-align:center;font-size:.8rem;font-weight:600}.plot{position:relative;height:200px;margin:4px 0 6px;background:var(--soft);border-radius:12px;overflow:hidden}
+.plot i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);border-radius:8px 8px 0 0}.plot u{position:absolute;left:0;right:0;border-top:3px dashed var(--fg)}
+@media (max-width:480px){nav{display:flex;flex-wrap:nowrap}nav a{flex:1;text-align:center;padding:8px 4px}}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+<header><div class="in">
+<h1>Corte UERJ</h1><p>Simulador e histórico do Vestibular Estadual. Projeto independente, sem vínculo com a UERJ.</p>
+<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#pesos">Pesos</a><a href="#dados">Dados</a></nav>
+</div></header>
+<main class="in">
+<section id="p-simulador">
+<div class="card row"><label>Curso<select id="curso"></select></label><label>Tipo de vaga<select id="vaga"></select></label></div>
+<div class="cols">
+<form class="card" id="form">
+<h2>Suas notas</h2>
+<fieldset><legend>Conceito no Exame de Qualificação</legend><div class="seg" id="eq"></div></fieldset>
+<div id="notas"></div>
+<p class="muted">Os valores iniciais são um exemplo. Troque pelas suas notas.</p>
+</form>
+<div class="card placar" aria-live="polite">
+<h2>Pontuação final</h2>
+<div class="score" id="total"></div><div class="meter"><i id="meter"></i></div>
+<p id="conta" class="muted"></p><p id="status" class="bad"></p>
+<div class="scroll"><table id="comp"></table></div>
+<p class="muted" id="nota-comp"></p>
+</div>
+</div>
+<div class="card"><h2 id="outTit"></h2><p class="muted" id="outSub"></p><div class="scroll"><table id="outros"></table></div></div>
+</section>
+
+<section id="p-historico" hidden>
+<div class="card row"><label>Curso<select id="hcurso"></select></label><label>Tipo de vaga<select id="hvaga"></select></label></div>
+<div class="card"><h2>Nota de corte por ano</h2><div class="chart" id="graf"></div><p class="muted" id="legenda"></p></div>
+<div class="card"><h2>Chamadas e reclassificações</h2><div class="scroll"><table id="det"></table></div></div>
+<div class="card"><h2>Todos os cursos</h2><label>Buscar curso ou campus<input id="busca" type="search"></label><div class="scroll"><table id="geral"></table></div></div>
+</section>
+
+<section id="p-pesos" hidden>
+<div class="card"><h2>Pesos do Exame Discursivo 2027</h2><p class="muted">Cada prova vale 20 pontos. A Redação é feita por todos.</p>
+<label style="margin-top:12px">Buscar curso ou disciplina<input id="pbusca" type="search"></label><div class="scroll"><table id="provas"></table></div></div>
+</section>
+
+<section id="p-dados" hidden>
+<form class="card" id="cad">
+<h2>Cadastrar um ano</h2>
+<div class="row">
+<label>Ano<select id="cano"></select></label><label>Curso<select id="ccurso"></select></label><label>Tipo de vaga<select id="cvaga"></select></label>
+<label>Nota de corte<input id="ccorte" inputmode="decimal" placeholder="ex.: 62,50"></label>
+<label>Vagas<input id="cvagas" type="number" min="0" step="1" placeholder="ex.: 50"></label>
+<label>Total de chamados<input id="ccham" type="number" min="0" step="1" placeholder="ex.: 80"></label>
+<label>A lista rodou até<select id="crodou"></select></label>
+</div>
+<div class="acoes"><button>Salvar</button></div><p class="muted" id="cmsg" role="status">Campos em branco mantêm o que já estava salvo. Os cadastros ficam só neste navegador.</p>
+</form>
+<div class="card"><h2>Importar ou exportar em lote</h2>
+<p class="muted">Uma linha por registro: <code>ano;curso;vaga;corte;vagas;chamados;rodou_ate</code>. Vaga: nr, rp, ni ou pcd. No corte, use - se ninguém foi classificado.</p>
+<textarea id="csv" aria-label="Linhas CSV" placeholder="2020;Medicina (Rio);nr;00,00;50;80;3ª reclassificação"></textarea>
+<div class="acoes"><button id="imp" type="button">Importar linhas</button><button id="exp" type="button" class="sec">Exportar dados.csv</button><button id="limpar" type="button" class="sec">Apagar meus cadastros</button></div>
+<p class="muted" id="msg" role="status"></p></div>
+<div class="card"><h2>Fontes</h2>
+<p>Regras e pesos: Edital do Exame Discursivo 2027, em cópia publicada pelo Vestibulando Web.</p>
+<p>Cortes de 2026: reprodução da SPES do documento da UERJ. Cortes de 2024: PDF da UERJ, com colunas de cotas a conferir. Documentos oficiais em vestibular.uerj.br.</p></div>
+</section>
+</main>
+<script>
+const DATA=/*DATA*/null;
+const V={nr:"Não reservadas",rp:"Cota: rede pública",ni:"Cota: negros, indígenas e quilombolas",pcd:"Cota: PcD e filhos de policiais e bombeiros"};
+const RODOU=["1ª classificação",...Array.from({length:10},(_,i)=>(i+1)+"ª reclassificação"),"Reclassificação especial"];
+const comparavel=y=>y<=2020||y>=2024; // anos com Exame de Qualificação e Discursivo
+const $=id=>document.getElementById(id);
+const nomes=Object.keys(DATA.courses).sort((a,b)=>a.localeCompare(b,"pt"));
+const f=n=>n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+const opts=l=>l.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");
+const tabela=(h,b,vazio)=>"<thead><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+(b.length?b.map(l=>"<tr>"+l.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join(""):`<tr><td colspan="${h.length}">${vazio||"Nenhum resultado."}</td></tr>`)+"</tbody>";
+// linha: [ano,curso,vaga,corte,vagas,chamados,rodou]; null = sem dado, "-" = sem classificado
+let extra=[];try{extra=JSON.parse(localStorage.getItem("extra2"))||[]}catch(e){}
+let mapa,anos;
+const chave=r=>r[0]+"|"+r[1]+"|"+r[2];
+function indexar(){mapa=new Map();for(const r of [...DATA.rows,...extra]){const o=mapa.get(chave(r));mapa.set(chave(r),o?r.map((x,i)=>x??o[i]):r)}
+ const s=new Set([2019,2020,2024,2025,2026]);mapa.forEach(r=>s.add(r[0]));anos=[...s].sort((a,b)=>a-b)}
+const get=(a,c,v)=>mapa.get(a+"|"+c+"|"+v);
+const corte=r=>!r||r[3]==null?"sem dado":r[3]==="-"?"sem classificado":f(r[3]);
+const tem=r=>r&&typeof r[3]==="number";
+for(const id of ["curso","hcurso","ccurso"]){$(id).innerHTML=opts(nomes.map(n=>[n,n]));$(id).value="Medicina (Rio)"}
+for(const id of ["vaga","hvaga","cvaga"])$(id).innerHTML=opts(Object.entries(V));
+$("cano").innerHTML=opts(Array.from({length:12},(_,i)=>2027-i).map(a=>[a,a]));$("cano").value=2020;
+$("crodou").innerHTML=opts([["","Não informar"],...RODOU.map(x=>[x,x])]);
+$("eq").innerHTML=[["A",20],["B",15],["C",10],["D",5]].map(([l,p])=>`<label><input type="radio" name="eq" value="${p}" ${l==="B"?"checked":""}><span>${l}<small>${p} pts</small></span></label>`).join("");
+$("notas").innerHTML=[13,12,14].map((v,i)=>`<div class="nota"><label for="n${i}" id="l${i}"></label><input type="range" id="r${i}" min="0" max="20" step="0.25" value="${v}" aria-labelledby="l${i}"><input type="number" id="n${i}" min="0" max="20" step="0.25" value="${v}"></div>`).join("");
+let nota=null;
+function simular(){
+ const c=$("curso").value,v=$("vaga").value,[a,b]=DATA.courses[c];
+ [a+" (peso 2)",b+" (peso 1)","Redação (peso 1)"].forEach((t,i)=>$("l"+i).textContent=t);
+ const n=[0,1,2].map(i=>$("n"+i).value===""?NaN:+$("n"+i).value),eq=+document.querySelector("[name=eq]:checked").value;
+ const valido=n.every(x=>x>=0&&x<=20),zero=n.includes(0);
+ nota=valido?eq+2*n[0]+n[1]+n[2]:null;
+ const elim=valido&&(zero||nota<20);
+ $("total").innerHTML=(valido?f(nota):"--")+" <small>de 100</small>";$("meter").style.width=(nota||0)+"%";
+ $("conta").textContent=valido?`${eq} + 2 × ${f(n[0])} + ${f(n[1])} + ${f(n[2])}`:"";
+ $("status").textContent=!valido?"Preencha as três notas com valores de 0 a 20.":elim?(zero?"Eliminado: zero em uma prova do Discursivo.":"Eliminado: total menor que 20."):"";
+ const margem=(x,r)=>{const d=x-r[3];return d>0?`<span class="pill ok">+${f(d)}</span>`:d<0?`<span class="pill no">faltam ${f(-d)}</span>`:`<span class="pill">empate</span>`};
+ const comp=anos.filter(y=>comparavel(y)&&tem(get(y,c,v))).reverse();
+ $("comp").innerHTML=tabela(["Ano","Corte","Sua margem"],comp.map(y=>{const r=get(y,c,v);return [y,corte(r),valido&&!elim?margem(nota,r):"não se aplica"]}),"Sem cortes cadastrados para este curso e tipo de vaga.");
+ $("nota-comp").textContent="Comparação com anos que tiveram Exame Discursivo. O corte é o da primeira classificação.";
+ // mesmas disciplinas específicas, com a nota recalculada pelos pesos de cada curso
+ const par=x=>[...DATA.courses[x]].sort().join("|");
+ const ult=Math.max(0,...[...mapa.values()].filter(r=>comparavel(r[0])&&tem(r)).map(r=>r[0]));
+ const lista=valido&&!elim?nomes.filter(x=>x!==c&&par(x)===par(c)).map(x=>{const inv=DATA.courses[x][0]!==a;return{x,inv,r:get(ult,x,v),s:inv?eq+n[0]+2*n[1]+n[2]:nota}}).filter(o=>tem(o.r)&&o.s>o.r[3]).sort((p,q)=>q.r[3]-p.r[3]):[];
+ $("outTit").textContent=`Outros cursos com ${a} e ${b}: ${lista.length} com corte abaixo da sua nota`;
+ $("outSub").textContent=`Cortes de ${ult}, no mesmo tipo de vaga. Quando os pesos são invertidos, a nota é recalculada.`;
+ $("outros").innerHTML=tabela(["Curso","Corte","Sua nota","Margem"],lista.map(o=>[esc(o.x)+(o.inv?' <span class="pill">pesos invertidos</span>':""),f(o.r[3]),f(o.s),margem(o.s,o.r)]),"Nenhum outro curso com essas disciplinas tem corte abaixo da sua nota.");
+}
+function historico(){
+ const c=$("hcurso").value,v=$("hvaga").value,mesma=nota!=null&&c===$("curso").value;
+ $("graf").innerHTML=anos.map(y=>{const r=get(y,c,v);return `<div class="col">${tem(r)?f(r[3]):"–"}<div class="plot">${tem(r)?`<i style="height:${r[3]}%"></i>`:""}${mesma&&comparavel(y)?`<u style="bottom:${nota}%"></u>`:""}</div>${y}</div>`}).join("");
+ $("legenda").textContent="Escala de 0 a 100. De 2021 a 2023 o vestibular teve outro formato, por isso o padrão compara com 2019 e 2020."+(mesma?` A linha tracejada é a sua nota simulada (${f(nota)}).`:"");
+ const nd=x=>x==null?"sem dado":esc(x);
+ $("det").innerHTML=tabela(["Ano","Corte","Vagas","Chamados","A lista rodou até"],[...anos].reverse().map(y=>{const r=get(y,c,v);return [y,corte(r),nd(r?.[4]),nd(r?.[5]),nd(r?.[6])]}));
+ const q=norm($("busca").value);
+ $("geral").innerHTML=tabela(["Curso",...anos],nomes.filter(x=>norm(x).includes(q)).map(x=>[esc(x),...anos.map(y=>{const r=get(y,x,v);return tem(r)?f(r[3]):r?.[3]==="-"?"sem classificado":"–"})]));
+}
+function pesos(){const q=norm($("pbusca").value);
+ $("provas").innerHTML=tabela(["Curso","Peso 2","Peso 1","Peso 1"],nomes.filter(n=>norm([n,...DATA.courses[n]].join(" ")).includes(q)).map(n=>[esc(n),...DATA.courses[n],"Redação"]))}
+function aba(){const t=["simulador","historico","pesos","dados"],h=location.hash.slice(1),cur=t.includes(h)?h:"simulador";
+ t.forEach(x=>$("p-"+x).hidden=x!==cur);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
+function tudo(){indexar();simular();historico()}
+$("form").addEventListener("submit",e=>e.preventDefault());
+$("form").addEventListener("input",e=>{const t=e.target;if(t.type==="range")$("n"+t.id[1]).value=t.value;if(t.type==="number")$("r"+t.id[1]).value=t.value;simular();historico()});
+$("curso").onchange=()=>{$("hcurso").value=$("curso").value;simular();historico()};
+$("vaga").onchange=()=>{$("hvaga").value=$("vaga").value;simular();historico()};
+$("hcurso").onchange=$("hvaga").onchange=$("busca").oninput=historico;
+$("pbusca").oninput=pesos;
+// valida uma linha de texto; devolve null se houver erro
+function ler([a,c,v,co="",vg="",ch="",ro=""]){
+ const x=co===""?null:co==="-"?"-":Number(co.replace(",",".")),int=s=>s===""?null:/^\d+$/.test(s)?+s:NaN,p=int(vg),q=int(ch);
+ const ok=/^20\d\d$/.test(a)&&Object.hasOwn(DATA.courses,c)&&Object.hasOwn(V,v)&&(x===null||x==="-"||(x>=0&&x<=100))&&!Number.isNaN(p)&&!Number.isNaN(q)&&[x,p,q,ro||null].some(y=>y!==null);
+ return ok?[+a,c,v,x,p,q,ro||null]:null}
+function salvar(novos){extra.push(...novos);let ok=true;try{localStorage.setItem("extra2",JSON.stringify(extra))}catch(e){ok=false}tudo();return ok?"":" O navegador não permitiu salvar; some ao recarregar."}
+$("cad").onsubmit=e=>{e.preventDefault();
+ const r=ler(["cano","ccurso","cvaga","ccorte","cvagas","ccham","crodou"].map(i=>$(i).value.trim()));
+ if(!r){$("cmsg").textContent="Preencha ao menos um dado e use um corte de 0 a 100.";return}
+ $("cmsg").textContent="Registro salvo."+salvar([r]);for(const i of ["ccorte","cvagas","ccham","crodou"])$(i).value=""};
+$("imp").onclick=()=>{const novos=[],erros=[];
+ $("csv").value.split("\n").forEach((l,i)=>{if(!l.trim()||/^ano;/i.test(l))return;const r=ler(l.split(";").map(s=>s.trim()));r?novos.push(r):erros.push(i+1)});
+ $("msg").textContent=`${novos.length} linha(s) importada(s).`+(erros.length?` Corrija as linhas ${erros.join(", ")}.`:"")+salvar(novos)};
+$("exp").onclick=()=>{const l=[...mapa.values()].sort((p,q)=>p[0]-q[0]||p[1].localeCompare(q[1],"pt")).map(r=>r.map((x,i)=>x==null?"":i===3&&typeof x==="number"?x.toFixed(2).replace(".",","):x).join(";"));
+ const t=["ano;curso;vaga;corte;vagas;chamados;rodou_ate",...l].join("\n");$("csv").value=t;$("csv").select();
+ navigator.clipboard?.writeText(t).then(()=>$("msg").textContent="Dados copiados. Cole no arquivo dados.csv.",()=>$("msg").textContent="Copie o texto selecionado e cole no arquivo dados.csv.")};
+let confirmar=false;
+$("limpar").onclick=()=>{if(!confirmar){confirmar=true;$("limpar").textContent="Confirmar exclusão";return}confirmar=false;$("limpar").textContent="Apagar meus cadastros";extra=[];salvar([]);$("msg").textContent="Cadastros apagados."};
+addEventListener("hashchange",aba);tudo();pesos();aba();
+</script>
