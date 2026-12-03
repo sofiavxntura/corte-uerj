@@ -43,6 +43,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}.seg{display:grid;grid-template-colu
 th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{font-size:.75rem;color:var(--muted);font-weight:600}tbody tr:last-child td{border:0}
 .chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:16px}
 .col{text-align:center;font-size:.8rem;font-weight:600}.plot{position:relative;height:200px;margin:4px 0 6px;background:var(--soft);border-radius:12px;overflow:hidden}
+.alto{color:var(--bad);font-weight:700}.plot i.alto{background:var(--bad)}
 .plot i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);border-radius:8px 8px 0 0}.plot u{position:absolute;left:0;right:0;border-top:3px dashed var(--fg)}
 @media (max-width:480px){nav{display:flex;flex-wrap:nowrap}nav a{flex:1;text-align:center;padding:8px 4px}}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
@@ -120,7 +121,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const norm=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
 const opts=l=>l.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("");
 const tabela=(h,b,vazio)=>"<thead><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+(b.length?b.map(l=>"<tr>"+l.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join(""):`<tr><td colspan="${h.length}">${vazio||"Nenhum resultado."}</td></tr>`)+"</tbody>";
-// linha: [ano,curso,vaga,corte,vagas,chamados,rodou]; null = sem dado, "-" = sem classificado
+// linha: [ano,curso,vaga,corte,vagas,chamados,rodou]; null = sem dado, "-" = NC (não consta)
 let extra=[];
 /*admin*/try{extra=JSON.parse(localStorage.getItem("extra2"))||[]}catch(e){}/*/admin*/
 let mapa,anos;
@@ -128,7 +129,10 @@ const chave=r=>r[0]+"|"+r[1]+"|"+r[2];
 function indexar(){mapa=new Map();for(const r of [...DATA.rows,...extra]){const o=mapa.get(chave(r));mapa.set(chave(r),o?r.map((x,i)=>x??o[i]):r)}
  const s=new Set([2019,2020,2024,2025,2026]);mapa.forEach(r=>s.add(r[0]));anos=[...s].sort((a,b)=>a-b)}
 const get=(a,c,v)=>mapa.get(a+"|"+c+"|"+v);
-const corte=r=>!r||r[3]==null?"sem dado":r[3]==="-"?"sem classificado":f(r[3]);
+const corte=r=>!r||r[3]==null?"sem dado":r[3]==="-"?"NC":f(r[3]);
+const rotulo=y=>y===2019?"2019*":y;
+const maximo=(c,v)=>Math.max(0,...anos.map(y=>get(y,c,v)).filter(tem).map(r=>r[3]));
+const cs=(r,m)=>tem(r)&&r[3]===m?`<span class="alto">${corte(r)}</span>`:corte(r);
 const tem=r=>r&&typeof r[3]==="number";
 for(const id of ["curso","hcurso"]){$(id).innerHTML=opts(nomes.map(n=>[n,n]));$(id).value="Medicina (Rio)"}
 for(const id of ["vaga","hvaga"])$(id).innerHTML=opts(Object.entries(V));
@@ -147,8 +151,8 @@ function simular(){
  $("status").textContent=!valido?"Preencha as três notas com valores de 0 a 20.":elim?(zero?"Eliminado: zero em uma prova do Discursivo.":"Eliminado: total menor que 20."):"";
  const margem=(x,r)=>{const d=x-r[3];return d>0?`<span class="pill ok">+${f(d)}</span>`:d<0?`<span class="pill no">faltam ${f(-d)}</span>`:`<span class="pill">empate</span>`};
  const comp=anos.filter(y=>comparavel(y)&&tem(get(y,c,v))).reverse();
- $("comp").innerHTML=tabela(["Ano","Corte","Sua margem"],comp.map(y=>{const r=get(y,c,v);return [y,corte(r),valido&&!elim?margem(nota,r):"não se aplica"]}),"Sem cortes cadastrados para este curso e tipo de vaga.");
- $("nota-comp").textContent="Comparação com anos que tiveram Exame Discursivo. O corte é o da primeira classificação.";
+ $("comp").innerHTML=tabela(["Ano","Corte","Sua margem"],comp.map(y=>{const r=get(y,c,v);return [rotulo(y),cs(r,maximo(c,v)),valido&&!elim?margem(nota,r):"não se aplica"]}),"Sem cortes cadastrados para este curso e tipo de vaga.");
+ $("nota-comp").textContent="Comparação com anos que tiveram Exame Discursivo. O corte é o da primeira classificação. NC: não consta. Em vermelho, o corte mais alto da série. *2019 usa a última reclassificação, então não é comparável.";
  // mesmas disciplinas específicas, com a nota recalculada pelos pesos de cada curso
  const par=x=>[...DATA.courses[x]].sort().join("|");
  const ult=Math.max(0,...[...mapa.values()].filter(r=>comparavel(r[0])&&tem(r)).map(r=>r[0]));
@@ -159,14 +163,14 @@ function simular(){
 }
 function historico(){
  const c=$("hcurso").value,v=$("hvaga").value,mesma=nota!=null&&c===$("curso").value;
- $("graf").innerHTML=anos.map(y=>{const r=get(y,c,v);return `<div class="col">${tem(r)?f(r[3]):"–"}<div class="plot">${tem(r)?`<i data-altura="${r[3]}"></i>`:""}${mesma&&comparavel(y)?`<u data-base="${nota}"></u>`:""}</div>${y}</div>`}).join("");
+ $("graf").innerHTML=anos.map(y=>{const r=get(y,c,v);return `<div class="col">${tem(r)?cs(r,maximo(c,v)):"–"}<div class="plot">${tem(r)?`<i data-altura="${r[3]}"${r[3]===maximo(c,v)?' class="alto"':""}></i>`:""}${mesma&&comparavel(y)?`<u data-base="${nota}"></u>`:""}</div>${rotulo(y)}</div>`}).join("");
  for(const e of $("graf").querySelectorAll("[data-altura]"))e.style.height=e.dataset.altura+"%";
  for(const e of $("graf").querySelectorAll("[data-base]"))e.style.bottom=e.dataset.base+"%";
- $("legenda").textContent="Escala de 0 a 100. De 2021 a 2023 o vestibular teve outro formato, por isso o padrão compara com 2019 e 2020."+(mesma?` A linha tracejada é a sua nota simulada (${f(nota)}).`:"");
+ $("legenda").textContent="Escala de 0 a 100. De 2021 a 2023 o vestibular teve outro formato, por isso o padrão compara com 2019 e 2020."+(mesma?` A linha tracejada é a sua nota simulada (${f(nota)}).`:"")+" Em vermelho, o corte mais alto. *2019 usa a última reclassificação.";
  const nd=x=>x==null?"sem dado":esc(x);
- $("det").innerHTML=tabela(["Ano","Corte","Vagas","Chamados","A lista rodou até"],[...anos].reverse().map(y=>{const r=get(y,c,v);return [y,corte(r),nd(r?.[4]),nd(r?.[5]),nd(r?.[6])]}));
+ $("det").innerHTML=tabela(["Ano","Corte","Vagas","Chamados","A lista rodou até"],[...anos].reverse().map(y=>{const r=get(y,c,v);return [rotulo(y),cs(r,maximo(c,v)),nd(r?.[4]),nd(r?.[5]),nd(r?.[6])]}));
  const q=norm($("busca").value);
- $("geral").innerHTML=tabela(["Curso",...anos],nomes.filter(x=>norm(x).includes(q)).map(x=>[esc(x),...anos.map(y=>{const r=get(y,x,v);return tem(r)?f(r[3]):r?.[3]==="-"?"sem classificado":"–"})]));
+ $("geral").innerHTML=tabela(["Curso",...anos],nomes.filter(x=>norm(x).includes(q)).map(x=>[esc(x),...anos.map(y=>{const r=get(y,x,v);return tem(r)?f(r[3]):r?.[3]==="-"?"NC":"–"})]));
 }
 function pesos(){const q=norm($("pbusca").value);
  $("provas").innerHTML=tabela(["Curso","Peso 2","Peso 1","Peso 1"],nomes.filter(n=>norm([n,...DATA.courses[n]].join(" ")).includes(q)).map(n=>[esc(n),...DATA.courses[n],"Redação"]))}
