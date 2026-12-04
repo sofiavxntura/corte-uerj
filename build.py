@@ -1,5 +1,5 @@
 # Gera o site a partir de template.html, cursos.json e dados.csv
-import json,csv,os,re
+import json,csv,os
 courses=json.load(open("cursos.json",encoding="utf-8"))
 def num(s): return float(s.replace(",",".")) if s else None
 rows=[]
@@ -13,16 +13,11 @@ for n,r in enumerate(csv.DictReader(open("dados.csv",encoding="utf-8-sig"),delim
     except Exception:
         raise SystemExit(f"Erro na linha {n} do dados.csv: {dict(r)}")
 data=json.dumps({"courses":courses,"rows":rows},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
-template=open("template.html",encoding="utf-8").read()
-def gerar(admin):
-    fora,dentro=("publico","admin") if admin else ("admin","publico")
-    p=re.sub(rf"(<!--{fora}-->|/\*{fora}\*/).*?(<!--/{fora}-->|/\*/{fora}\*/)","",template,flags=re.S)
-    p=re.sub(rf"<!--/?{dentro}-->|/\*/?{dentro}\*/","",p)
-    return p.replace("/*DATA*/null",data)
-def salvar(caminho,page):
-    open(caminho,"w",encoding="utf-8").write('<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>\n'+page+'\n</body></html>\n')
+WRAP='<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>\n%s\n</body></html>\n'
 os.makedirs("public",exist_ok=True)
-salvar("public/index.html",gerar(False))  # vai para o site
-salvar("admin.html",gerar(True))          # só no seu computador
-open("corte-uerj.html","w",encoding="utf-8").write(gerar(False))
-print(len(courses),"cursos,",len(rows),"linhas de dados")
+site=open("template.html",encoding="utf-8").read().replace("/*DATA*/null",data)
+open("public/index.html","w",encoding="utf-8").write(WRAP%site)
+nomes=json.dumps(list(courses),ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
+adm=open("admin.template.html",encoding="utf-8").read().replace("/*DATA*/null",nomes)
+open("public/admin.html","w",encoding="utf-8").write(WRAP%adm)
+print(len(courses),"cursos,",len(rows),"linhas de dados -> public/index.html e public/admin.html")

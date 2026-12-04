@@ -1,27 +1,50 @@
 # Corte UERJ
 
-Simulador e histórico de notas de corte. Projeto independente, sem vínculo com a UERJ.
+Site independente (não oficial) com simulador de nota e histórico de cortes do vestibular da UERJ.
 
-## Arquivos
-- `dados.csv`: cortes, vagas, chamados e reclassificações
-- `cursos.json`: cursos e provas específicas
-- `template.html`: interface
-- `build.py`: gera `public/index.html` (site) e `admin.html` (edição, uso local)
-- `vercel.json`: configuração do deploy
+## Estrutura
 
-## Rodar
-    python build.py
-    python -m http.server 8000 --directory public
+- `dados.csv`: dados do histórico (`ano;curso;vaga;corte;vagas;chamados;rodou_ate`). Vagas: `nr`, `rp`, `ni`, `pcd`. Corte `-` = NC (não consta); vazio = sem dado.
+- `cursos.json`: cursos e disciplinas específicas (peso 2 e peso 1).
+- `template.html` / `admin.template.html`: modelos das páginas.
+- `build.py`: gera `public/index.html` e `public/admin.html`.
+- `api/dados.js`: função da Vercel que lê e grava o CSV no Vercel Blob.
 
-Abra http://localhost:8000. No macOS ou Linux, use `python3`.
+## Rodar localmente
 
-## Editar dados
-Abra `admin.html` no navegador, cadastre na aba Dados, exporte e cole no `dados.csv`.
+```
+python build.py
+```
+Abra `public/index.html` no navegador. (O admin só salva quando está publicado na Vercel.)
 
-## Publicar uma mudança
-    python build.py
-    git add .
-    git commit -m "Atualiza dados"
-    git push
+## Deploy (GitHub + Vercel)
 
-A Vercel publica a pasta `public` e não roda o build. Rode `build.py` antes do commit.
+1. `python build.py`
+2. `git add . && git commit -m "atualiza" && git push`
+3. Na Vercel: Add New > Project > importe o repositório. Não precisa de build command.
+
+## Admin online (editar o dados.csv pelo site)
+
+Fica em `https://SEU-SITE.vercel.app/admin`. **Sem senha**: qualquer pessoa com o link consegue editar. Use só enquanto estiver testando.
+
+### Configuração (uma vez)
+
+1. No painel da Vercel, abra o projeto > **Storage** > **Create** > **Blob**.
+2. Escolha acesso **Private** (não dá para mudar depois).
+3. Conecte o Blob ao projeto, em todos os ambientes (Production, Preview, Development).
+4. Faça um novo deploy (Deployments > Redeploy).
+
+Os nomes dos botões podem variar um pouco no painel.
+
+### Como usar
+
+- Escolha o ano e o curso, edite os cortes e clique em **Salvar**. O site público atualiza na hora (e quando a aba volta ao foco).
+- Ano novo: basta digitar o ano.
+- A caixa "CSV completo" (e o botão Copiar) serve para copiar tudo de volta para o `dados.csv` do projeto e manter o GitHub em dia.
+- Os dados salvos no Blob têm prioridade sobre o `dados.csv` do projeto.
+- Cada salvamento cria backup em `backup/dados-<data>.csv` no Blob (últimos 50).
+
+### Travar ou remover o admin
+
+- Rápido: na Vercel, em Settings > Environment Variables, crie `BLOQUEAR_EDICAO=1` e faça redeploy. O salvamento passa a responder 403.
+- Definitivo: apague `admin.template.html`, a linha do `admin.html` em `build.py` e `api/dados.js` (ou só o trecho do POST), rode `python build.py` e faça push.

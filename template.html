@@ -50,7 +50,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 </style>
 <header><div class="in">
 <h1>Corte UERJ</h1><p>Simulador e histórico do Vestibular Estadual. Projeto independente, sem vínculo com a UERJ.</p>
-<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#pesos">Pesos</a><a href="#dados"><!--admin-->Dados<!--/admin--><!--publico-->Fontes<!--/publico--></a></nav>
+<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#pesos">Pesos</a><a href="#dados">Fontes</a></nav>
 </div></header>
 <main class="in">
 <section id="p-simulador">
@@ -86,24 +86,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 </section>
 
 <section id="p-dados" hidden>
-<!--admin-->
-<form class="card" id="cad">
-<h2>Cadastrar um ano</h2>
-<div class="row">
-<label>Ano<select id="cano"></select></label><label>Curso<select id="ccurso"></select></label><label>Tipo de vaga<select id="cvaga"></select></label>
-<label>Nota de corte<input id="ccorte" inputmode="decimal" placeholder="ex.: 62,50"></label>
-<label>Vagas<input id="cvagas" type="number" min="0" step="1" placeholder="ex.: 50"></label>
-<label>Total de chamados<input id="ccham" type="number" min="0" step="1" placeholder="ex.: 80"></label>
-<label>A lista rodou até<select id="crodou"></select></label>
-</div>
-<div class="acoes"><button>Salvar</button></div><p class="muted" id="cmsg" role="status">Campos em branco mantêm o que já estava salvo. Os cadastros ficam só neste navegador.</p>
-</form>
-<div class="card"><h2>Importar ou exportar em lote</h2>
-<p class="muted">Uma linha por registro: <code>ano;curso;vaga;corte;vagas;chamados;rodou_ate</code>. Vaga: nr, rp, ni ou pcd. No corte, use - se ninguém foi classificado.</p>
-<textarea id="csv" aria-label="Linhas CSV" placeholder="2020;Medicina (Rio);nr;00,00;50;80;3ª reclassificação"></textarea>
-<div class="acoes"><button id="imp" type="button">Importar linhas</button><button id="exp" type="button" class="sec">Exportar dados.csv</button><button id="limpar" type="button" class="sec">Apagar meus cadastros</button></div>
-<p class="muted" id="msg" role="status"></p></div>
-<!--/admin-->
+
 <div class="card"><h2>Fontes</h2>
 <p>Regras e pesos: Edital do Exame Discursivo 2027, em cópia publicada pelo Vestibulando Web.</p>
 <p>Cortes de 2026: reprodução da SPES do documento da UERJ. Cortes de 2024: PDF da UERJ, com colunas de cotas a conferir. Documentos oficiais em vestibular.uerj.br.</p></div>
@@ -123,7 +106,7 @@ const opts=l=>l.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).joi
 const tabela=(h,b,vazio)=>"<thead><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+(b.length?b.map(l=>"<tr>"+l.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join(""):`<tr><td colspan="${h.length}">${vazio||"Nenhum resultado."}</td></tr>`)+"</tbody>";
 // linha: [ano,curso,vaga,corte,vagas,chamados,rodou]; null = sem dado, "-" = NC (não consta)
 let extra=[];
-/*admin*/try{extra=JSON.parse(localStorage.getItem("extra2"))||[]}catch(e){}/*/admin*/
+
 let mapa,anos;
 const chave=r=>r[0]+"|"+r[1]+"|"+r[2];
 function indexar(){mapa=new Map();for(const r of [...DATA.rows,...extra]){const o=mapa.get(chave(r));mapa.set(chave(r),o?r.map((x,i)=>x??o[i]):r)}
@@ -183,28 +166,14 @@ $("curso").onchange=()=>{$("hcurso").value=$("curso").value;simular();historico(
 $("vaga").onchange=()=>{$("hvaga").value=$("vaga").value;simular();historico()};
 $("hcurso").onchange=$("hvaga").onchange=$("busca").oninput=historico;
 $("pbusca").oninput=pesos;
-/*admin*/
-$("ccurso").innerHTML=$("curso").innerHTML;$("ccurso").value="Medicina (Rio)";$("cvaga").innerHTML=$("vaga").innerHTML;
-$("cano").innerHTML=opts(Array.from({length:12},(_,i)=>2027-i).map(a=>[a,a]));$("cano").value=2020;
-$("crodou").innerHTML=opts([["","Não informar"],...RODOU.map(x=>[x,x])]);
-// valida uma linha de texto; devolve null se houver erro
-function ler([a,c,v,co="",vg="",ch="",ro=""]){
- const x=co===""?null:co==="-"?"-":Number(co.replace(",",".")),int=s=>s===""?null:/^\d+$/.test(s)?+s:NaN,p=int(vg),q=int(ch);
- const ok=/^20\d\d$/.test(a)&&Object.hasOwn(DATA.courses,c)&&Object.hasOwn(V,v)&&(x===null||x==="-"||(x>=0&&x<=100))&&!Number.isNaN(p)&&!Number.isNaN(q)&&[x,p,q,ro||null].some(y=>y!==null);
- return ok?[+a,c,v,x,p,q,ro||null]:null}
-function salvar(novos){extra.push(...novos);let ok=true;try{localStorage.setItem("extra2",JSON.stringify(extra))}catch(e){ok=false}tudo();return ok?"":" O navegador não permitiu salvar; some ao recarregar."}
-$("cad").onsubmit=e=>{e.preventDefault();
- const r=ler(["cano","ccurso","cvaga","ccorte","cvagas","ccham","crodou"].map(i=>$(i).value.trim()));
- if(!r){$("cmsg").textContent="Preencha ao menos um dado e use um corte de 0 a 100.";return}
- $("cmsg").textContent="Registro salvo."+salvar([r]);for(const i of ["ccorte","cvagas","ccham","crodou"])$(i).value=""};
-$("imp").onclick=()=>{const novos=[],erros=[];
- $("csv").value.split("\n").forEach((l,i)=>{if(!l.trim()||/^ano;/i.test(l))return;const r=ler(l.split(";").map(s=>s.trim()));r?novos.push(r):erros.push(i+1)});
- $("msg").textContent=`${novos.length} linha(s) importada(s).`+(erros.length?` Corrija as linhas ${erros.join(", ")}.`:"")+salvar(novos)};
-$("exp").onclick=()=>{const l=[...mapa.values()].sort((p,q)=>p[0]-q[0]||p[1].localeCompare(q[1],"pt")).map(r=>r.map((x,i)=>x==null?"":i===3&&typeof x==="number"?x.toFixed(2).replace(".",","):x).join(";"));
- const t=["ano;curso;vaga;corte;vagas;chamados;rodou_ate",...l].join("\n");$("csv").value=t;$("csv").select();
- navigator.clipboard?.writeText(t).then(()=>$("msg").textContent="Dados copiados. Cole no arquivo dados.csv.",()=>$("msg").textContent="Copie o texto selecionado e cole no arquivo dados.csv.")};
-let confirmar=false;
-$("limpar").onclick=()=>{if(!confirmar){confirmar=true;$("limpar").textContent="Confirmar exclusão";return}confirmar=false;$("limpar").textContent="Apagar meus cadastros";extra=[];salvar([]);$("msg").textContent="Cadastros apagados."};
-/*/admin*/
-addEventListener("hashchange",aba);tudo();pesos();aba();
+
+function lerCsv(txt){const rows=[];
+ for(const l of txt.replace(/^\uFEFF/,"").split(/\r?\n/).slice(1)){if(!l.trim())continue;const [a,c,v,co="",vg="",ch="",ro=""]=l.split(";");
+  if(!/^20\d\d$/.test(a)||!Object.hasOwn(DATA.courses,c)||!Object.hasOwn(V,v))continue;
+  rows.push([+a,c,v,co===""?null:co==="-"?"-":Number(co.replace(",",".")),vg===""?null:+vg,ch===""?null:+ch,ro||null])}
+ return rows}
+// busca os dados salvos no admin; se falhar, fica com os dados do build
+function atualizar(){fetch("/api/dados",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const rows=lerCsv(txt);if(rows.length>100){DATA.rows=rows;tudo()}}).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizar()});
+addEventListener("hashchange",aba);tudo();pesos();aba();atualizar();
 </script>

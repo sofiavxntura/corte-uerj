@@ -1,5 +1,4 @@
 # gerado só para pré-visualização
 corte-uerj.html
 __pycache__/
-# painel de edição, uso local
-admin.html
+node_modules/

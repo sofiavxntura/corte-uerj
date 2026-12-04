@@ -169,7 +169,15 @@ $("vaga").onchange=()=>{$("hvaga").value=$("vaga").value;simular();historico()};
 $("hcurso").onchange=$("hvaga").onchange=$("busca").oninput=historico;
 $("pbusca").oninput=pesos;
 
-addEventListener("hashchange",aba);tudo();pesos();aba();
+function lerCsv(txt){const rows=[];
+ for(const l of txt.replace(/^\uFEFF/,"").split(/\r?\n/).slice(1)){if(!l.trim())continue;const [a,c,v,co="",vg="",ch="",ro=""]=l.split(";");
+  if(!/^20\d\d$/.test(a)||!Object.hasOwn(DATA.courses,c)||!Object.hasOwn(V,v))continue;
+  rows.push([+a,c,v,co===""?null:co==="-"?"-":Number(co.replace(",",".")),vg===""?null:+vg,ch===""?null:+ch,ro||null])}
+ return rows}
+// busca os dados salvos no admin; se falhar, fica com os dados do build
+function atualizar(){fetch("/api/dados",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const rows=lerCsv(txt);if(rows.length>100){DATA.rows=rows;tudo()}}).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizar()});
+addEventListener("hashchange",aba);tudo();pesos();aba();atualizar();
 </script>
 
 </body></html>
