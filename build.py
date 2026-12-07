@@ -24,7 +24,14 @@ if os.path.exists("questoes.csv"):
             quest.append([int(r["ano"]),m,int(r["numero"]),r["tema"].strip(),d,(r.get("enunciado") or "").strip(),(r.get("gabarito") or "").strip()])
         except Exception as e:
             raise SystemExit(f"Erro na linha {n} do questoes.csv: {dict(r)} {e}")
-data=json.dumps({"courses":courses,"rows":rows,"questoes":quest,"materias":MATERIAS},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
+provas=[]
+if os.path.exists("provas.csv"):
+    for n,r in enumerate(csv.DictReader(open("provas.csv",encoding="utf-8-sig",newline=""),delimiter=";"),2):
+        u=r["url"].strip()
+        if not (r["materia"].strip() in MATERIAS and u.startswith(("http://","https://"))):
+            raise SystemExit(f"Erro na linha {n} do provas.csv: {dict(r)}")
+        provas.append([int(r["ano"]),r["materia"].strip(),u])
+data=json.dumps({"courses":courses,"rows":rows,"questoes":quest,"materias":MATERIAS,"provas":provas},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
 WRAP='<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>\n%s\n</body></html>\n'
 os.makedirs("public",exist_ok=True)
 site=open("template.html",encoding="utf-8").read().replace("/*DATA*/null",data)

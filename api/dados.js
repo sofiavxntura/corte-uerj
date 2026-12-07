@@ -7,6 +7,7 @@ const CURSOS = require("../cursos.json");
 
 const ARQUIVOS = {
   dados: { arquivo: "dados.csv", cabecalho: "ano;curso;vaga;corte;vagas;chamados;rodou_ate" },
+  provas: { arquivo: "provas.csv", cabecalho: "ano;materia;url" },
   questoes: { arquivo: "questoes.csv", cabecalho: "ano;materia;numero;tema;dificuldade;enunciado;gabarito" },
 };
 const CABECALHO = ARQUIVOS.dados.cabecalho;
@@ -92,6 +93,27 @@ function validarQuestoes(bruto) {
   return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
 }
 
+function validarProvas(bruto) {
+  const cab = ARQUIVOS.provas.cabecalho;
+  const linhas = lerCsv(bruto);
+  if (!linhas.length || linhas[0].join(";") !== cab) return { erro: `A primeira linha deve ser: ${cab}` };
+  const vistos = new Set();
+  const saida = [cab];
+  for (let i = 1; i < linhas.length; i++) {
+    const n = i + 1;
+    if (linhas[i].length !== 3) return { erro: `Linha ${n}: precisa de 3 campos (ano, matéria, link)` };
+    const [ano, materia, url] = linhas[i].map((x) => x.trim());
+    if (!/^20\d\d$/.test(ano)) return { erro: `Linha ${n}: ano inválido (${ano})` };
+    if (!MATERIAS.includes(materia)) return { erro: `Linha ${n}: matéria inválida (${materia})` };
+    if (!/^https?:\/\/[^\s"<>]+$/.test(url) || url.length > 500) return { erro: `Linha ${n}: o link deve começar com http:// ou https://, sem espaços (máx. 500 caracteres)` };
+    const chave = `${ano}|${materia}`;
+    if (vistos.has(chave)) return { erro: `Linha ${n}: repetida (${ano}, ${materia})` };
+    vistos.add(chave);
+    saida.push([ano, materia, url].map(campo).join(";"));
+  }
+  return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
+}
+
 function doArquivo(cfg) {
   return fs.readFileSync(path.join(__dirname, "..", cfg.arquivo), "utf8");
 }
@@ -158,7 +180,7 @@ module.exports = async (req, res) => {
       if (process.env.BLOQUEAR_EDICAO === "1") return res.status(403).json({ erro: "A edição está bloqueada." });
       let texto;
       try { texto = await corpo(req); } catch (e) { return res.status(413).json({ erro: "Arquivo grande demais." }); }
-      const v = qual === "questoes" ? validarQuestoes(texto) : validar(texto);
+      const v = qual === "questoes" ? validarQuestoes(texto) : qual === "provas" ? validarProvas(texto) : validar(texto);
       if (v.erro) return res.status(400).json({ erro: v.erro });
       try {
         await gravar(cfg, v.texto);
@@ -175,3 +197,4 @@ module.exports = async (req, res) => {
 };
 module.exports.validar = validar;
 module.exports.validarQuestoes = validarQuestoes;
+module.exports.validarProvas = validarProvas;
