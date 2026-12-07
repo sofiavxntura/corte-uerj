@@ -5,6 +5,6 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "functions": {
-    "api/dados.js": { "includeFiles": "dados.csv" }
+    "api/dados.js": { "includeFiles": "*.csv" }
   }
 }

@@ -64,7 +64,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 </style>
 <header><div class="in">
 <h1>Corte UERJ</h1><p>Simulador e histórico do Vestibular Estadual. Projeto independente, sem vínculo com a UERJ.</p>
-<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#raio-x">Raio-x</a><a href="#pesos">Pesos</a><a href="#dados">Fontes</a></nav>
+<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#raio-x">Raio-X</a><a href="#pesos">Pesos</a><a href="#dados">Fontes</a></nav>
 </div></header>
 <main class="in">
 <section id="p-simulador">
@@ -95,7 +95,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 </section>
 
 <section id="p-raio-x" hidden>
-<div class="card" id="rvazio" hidden><h2>Raio-x das provas</h2><p class="muted">Ainda não há questões cadastradas. Preencha o arquivo questoes.csv (passo a passo no README) e rode python build.py.</p></div>
+<div class="card" id="rvazio" hidden><h2>Raio-X das provas</h2><p class="muted">Ainda não há questões cadastradas. Preencha o arquivo questoes.csv (passo a passo no README) e rode python build.py.</p></div>
 <div class="card row" id="rcontrole">
 <label>Ver por<select id="rmodo"><option value="ano">Ano do vestibular</option><option value="materia">Matéria</option></select></label>
 <label id="l-rano">Ano do vestibular<select id="rano"></select></label>
@@ -203,8 +203,8 @@ function lerCsv(txt){const rows=[];
 // busca os dados salvos no admin; se falhar, fica com os dados do build
 function atualizar(){fetch("/api/dados",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const rows=lerCsv(txt);if(rows.length>100){DATA.rows=rows;tudo()}}).catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizar()});
-// ---- Raio-x das provas: Q = [ano,materia,numero,tema,dificuldade]
-const Q=DATA.questoes||[],RED="Redação",DIF={facil:"Fácil",medio:"Médio",dificil:"Difícil"},DCL={facil:"ok",medio:"md",dificil:"no"};
+// ---- Raio-X das provas: Q = [ano,materia,numero,tema,dificuldade]
+let Q=DATA.questoes||[];const RED="Redação",DIF={facil:"Fácil",medio:"Médio",dificil:"Difícil"},DCL={facil:"ok",medio:"md",dificil:"no"};
 const pdif=d=>d?`<span class="pill ${DCL[d]}">${DIF[d]}</span>`:"";
 const ptb=(a,b)=>a.localeCompare(b,"pt");
 function raioxInit(){
@@ -242,5 +242,10 @@ function raiox(){
 $("rsaida").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b||b.dataset.t==="Outros")return;$("rtema").value=$("rtema").value===b.dataset.t?"":b.dataset.t;raiox()});
 $("rmodo").onchange=$("rano").onchange=$("rtema").onchange=raiox;
 $("rmat").onchange=$("rfano").onchange=$("rdif").onchange=()=>{$("rtema").value="";raiox()};
-addEventListener("hashchange",aba);tudo();pesos();raioxInit();raiox();aba();atualizar();
+function lerQ(txt){const l=txt.replace(/^\uFEFF/,"").split(/\r?\n/);if(l[0]!=="ano;materia;numero;tema;dificuldade")return null;const o=[];
+ for(const x of l.slice(1)){if(!x.trim())continue;const [a,m,n,t,d=""]=x.split(";");if(/^20\d\d$/.test(a)&&m&&t&&/^\d+$/.test(n))o.push([+a,m,+n,t,d])}return o}
+function atualizarQ(){fetch("/api/dados?arq=questoes",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const q=lerQ(txt);if(!q)return;Q=q;
+ const v=["rmodo","rano","rmat","rfano","rdif","rtema"].map(i=>$(i).value);raioxInit();["rmodo","rano","rmat","rfano","rdif"].forEach((i,k)=>{if([...$(i).options].some(o=>o.value===v[k]))$(i).value=v[k]});raiox()}).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizarQ()});
+addEventListener("hashchange",aba);tudo();pesos();raioxInit();raiox();aba();atualizar();atualizarQ();
 </script>
