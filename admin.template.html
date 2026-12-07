@@ -56,8 +56,9 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{fon
 <datalist id="qanos"></datalist><datalist id="qtemas"></datalist>
 <div id="qbloco"></div>
 <div class="qd" id="qlinkbox"><label>Link da prova na íntegra (do ano e da matéria escolhidos acima)<input id="qlink" type="url" placeholder="https://..." autocomplete="off"></label>
-<p class="muted">Aparece no site como: "Para consulta da prova de [matéria] na íntegra e com imagens, clique aqui". Deixe em branco para remover. Tem botão próprio, separado das questões.</p>
-<div class="acoes"><button id="salvarl" type="button">Salvar link da prova</button></div></div>
+<label>Link do gabarito<input id="qgab" type="url" placeholder="https://..." autocomplete="off"></label>
+<p class="muted">Aparece no site como: "Para consulta da prova de [matéria] de [ano] na íntegra e com imagens, clique aqui. Para o gabarito, clique aqui." Deixe um campo em branco para não mostrar aquela frase. Tem botão próprio, separado das questões.</p>
+<div class="acoes"><button id="salvarl" type="button">Salvar links</button></div></div>
 <p class="muted">Deixe o tema em branco para remover a questão. Para mais de um tema (ex.: Geometria e Teorema de Tales), clique em "+ outro tema": a questão conta em cada um deles. Os temas sugeridos são só da matéria escolhida: use sempre a mesma grafia, senão o gráfico separa em fatias diferentes. Trocar de ano ou matéria sem salvar descarta o que você digitou.</p>
 <div class="acoes"><button id="salvarq">Salvar questões</button></div>
 </form>
@@ -135,7 +136,7 @@ const campo=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 function lerCsvQ(txt){quest=new Map();for(const [a,m,n,t="",d="",e="",g=""] of csvq(txt).slice(1))quest.set(a+"|"+m+"|"+(+n),{ano:a,materia:m,numero:+n,tema:t,dif:d,enun:e,gab:g})}
 function gerarCsvQ(){const l=[...quest.values()].sort((p,q)=>p.ano-q.ano||MATERIAS.indexOf(p.materia)-MATERIAS.indexOf(q.materia)||p.numero-q.numero);
  return [CABQ,...l.map(r=>[r.ano,r.materia,r.numero,r.tema,r.dif,r.enun,r.gab].map(campo).join(";"))].join("\n")+"\n"}
-function mostrarQ(){const a=$("qano").value,m=$("qmat").value;$("qlink").value=provas.get(a+"|"+m)||"";
+function mostrarQ(){const a=$("qano").value,m=$("qmat").value;{const P=provas.get(a+"|"+m)||{u:"",g:""};$("qlink").value=P.u;$("qgab").value=P.g}
  $("qtemas").innerHTML=[...new Set([...quest.values()].filter(r=>r.materia===m).map(r=>r.tema))].sort().map(t=>`<option value="${esc(t)}">`).join("");
  if(m===RED){const R=quest.get(a+"|"+RED+"|1")||{tema:"",enun:""};
   $("qbloco").innerHTML=`<label>Tema da redação<input data-f="tema" value="${esc(R.tema)}" autocomplete="off"></label><label>Enunciado (proposta e textos de apoio)<textarea data-f="enun" spellcheck="false">${esc(R.enun)}</textarea></label>`;return}
@@ -153,15 +154,15 @@ function carregarQ(){return fetch("/api/dados?arq=questoes",{cache:"no-store"}).
   mostrarQ()}).catch(()=>{})}
 $("qbloco").addEventListener("input",e=>{if(e.target.dataset.f==="tema"&&e.target.dataset.q){const d=e.target.closest("details");d.querySelector("summary span").textContent=[...d.querySelectorAll("input[data-f=tema]")].map(i=>i.value.trim()).filter(Boolean).join(" · ")||"vazia"}});
 $("qbloco").addEventListener("click",e=>{const b=e.target.closest(".mais");if(!b)return;const l=document.createElement("label");l.innerHTML=`Outro tema<input data-q="${b.dataset.q}" data-f="tema" list="qtemas" autocomplete="off">`;b.before(l);l.querySelector("input").focus()});
-function carregarP(){return fetch("/api/dados?arq=provas",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{provas=new Map();for(const [a,m,u] of csvq(t).slice(1))provas.set(a+"|"+m,u);mostrarQ()}).catch(()=>{})}
-$("salvarl").onclick=()=>{const a=$("qano").value.trim(),m=$("qmat").value,u=$("qlink").value.trim();
+function carregarP(){return fetch("/api/dados?arq=provas",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{provas=new Map();for(const [a,m,u="",g=""] of csvq(t).slice(1))provas.set(a+"|"+m,{u,g});mostrarQ()}).catch(()=>{})}
+$("salvarl").onclick=()=>{const a=$("qano").value.trim(),m=$("qmat").value,u=$("qlink").value.trim(),g=$("qgab").value.trim();
  if(!/^20\d\d$/.test(a)){aviso("Digite um ano com 4 dígitos, como 2025.","erro");return}
- if(u&&!/^https?:\/\/[^\s"<>]+$/.test(u)){aviso("O link deve começar com http:// ou https://","erro");return}
- const novo=new Map(provas);u?novo.set(a+"|"+m,u):novo.delete(a+"|"+m);
- const csv=["ano;materia;url",...[...novo].sort().map(([k,v])=>k.split("|").concat(v).map(campo).join(";"))].join("\n")+"\n";
- $("salvarl").disabled=true;aviso("Salvando link...");
+ if([u,g].some(x=>x&&!/^https?:\/\/[^\s"<>]+$/.test(x))){aviso("Os links devem começar com http:// ou https://","erro");return}
+ const novo=new Map(provas);u||g?novo.set(a+"|"+m,{u,g}):novo.delete(a+"|"+m);
+ const csv=["ano;materia;url;gabarito",...[...novo].sort((x,y)=>x[0]<y[0]?-1:1).map(([k,v])=>[...k.split("|"),v.u,v.g].map(campo).join(";"))].join("\n")+"\n";
+ $("salvarl").disabled=true;aviso("Salvando links...");
  fetch("/api/dados?arq=provas",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:csv}).then(r=>r.json().catch(()=>({erro:"Resposta inesperada."})).then(j=>({ok:r.ok,j})))
-  .then(({ok,j})=>{if(!ok)throw new Error(j.erro||"Erro ao salvar.");return carregarP().then(()=>aviso("Link salvo. O site já mostra a mensagem com o link.","ok"))})
+  .then(({ok,j})=>{if(!ok)throw new Error(j.erro||"Erro ao salvar.");return carregarP().then(()=>aviso("Links salvos. O site já mostra a mensagem.","ok"))})
   .catch(e=>aviso(e.message||"Falha de conexão. Nada foi salvo.","erro")).finally(()=>{$("salvarl").disabled=false})};
 function enviarQ(texto){const b=$("salvarq"),b2=$("salvar-csvq");b.disabled=b2.disabled=true;aviso("Salvando questões...");
  return fetch("/api/dados?arq=questoes",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:texto}).then(r=>r.json().catch(()=>({erro:"Resposta inesperada."})).then(j=>({ok:r.ok,j})))

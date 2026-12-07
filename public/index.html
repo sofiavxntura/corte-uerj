@@ -54,10 +54,10 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 .pie{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:12px}.pie svg{width:min(100%,15rem);height:auto;flex:none}
 .pie path,.pie circle{stroke:var(--surface);stroke-width:.8}
 .s0{fill:var(--p0)}.s1{fill:var(--p1)}.s2{fill:var(--p2)}.s3{fill:var(--p3)}.s4{fill:var(--p4)}.s5{fill:var(--p5)}.s6{fill:var(--p6)}.s7{fill:var(--p7)}.s8{fill:var(--p8)}
-.leg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:12rem}
+.leg{display:flex;flex-direction:column;gap:4px;flex:1 1 12rem;min-width:0}
 .leg button{display:flex;gap:8px;align-items:center;text-align:left;background:none;border:0;border-radius:10px;padding:6px 8px;color:inherit;font:inherit;cursor:pointer}
 .leg button:hover,.leg button[aria-pressed="true"]{background:var(--soft)}
-.leg i{width:.8rem;height:.8rem;border-radius:3px;flex:none}.leg em{font-style:normal;color:var(--muted);margin-left:auto;white-space:nowrap}
+.leg i{width:.8rem;height:.8rem;border-radius:3px;flex:none}.leg .lt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.leg em{font-style:normal;color:var(--muted);margin-left:auto;white-space:nowrap;flex:none;font-size:.85rem}.leg button{flex-wrap:wrap;row-gap:0}
 .sw0{background:var(--p0)}.sw1{background:var(--p1)}.sw2{background:var(--p2)}.sw3{background:var(--p3)}.sw4{background:var(--p4)}.sw5{background:var(--p5)}.sw6{background:var(--p6)}.sw7{background:var(--p7)}.sw8{background:var(--p8)}
 .dbar{display:block;width:100%;height:1.1rem;border-radius:99px;margin:6px 0}.dbar .f{fill:var(--ok)}.dbar .m{fill:var(--warn)}.dbar .d{fill:var(--bad)}
 .alto{color:var(--bad);font-weight:700}.plot i.alto{background:var(--bad)}
@@ -210,7 +210,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizar(
 let Q=DATA.questoes||[],PV=DATA.provas||[];const RED="Redação",DIF={facil:"Fácil",medio:"Médio",dificil:"Difícil"},DCL={facil:"ok",medio:"md",dificil:"no"};
 const det=q=>[["Enunciado",q[5]],["Gabarito",q[6]]].filter(x=>x[1]).map(([t,x])=>`<details class="enun"><summary>${t}</summary><div class="txt">${esc(x)}</div></details>`).join("");
 const seguro=u=>/^https?:\/\/[^\s"<>]+$/.test(u);
-const linkProva=(a,m)=>{const p=PV.find(x=>x[0]===a&&x[1]===m);return p&&seguro(p[2])?`<p class="prova">Para consulta da prova de ${esc(m)}${a?" de "+a:""} na íntegra e com imagens, <a href="${esc(p[2])}" target="_blank" rel="noopener noreferrer">clique aqui</a>.</p>`:""};
+const lk=u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">clique aqui</a>`;
+const linkProva=(a,m)=>{const p=PV.find(x=>x[0]===a&&x[1]===m);if(!p)return "";const s=[];if(p[2]&&seguro(p[2]))s.push(`Para consulta da prova de ${esc(m)} de ${a} na íntegra e com imagens, ${lk(p[2])}.`);if(p[3]&&seguro(p[3]))s.push(`Para o gabarito, ${lk(p[3])}.`);return s.length?`<p class="prova">${s.join(" ")}</p>`:""};
 const tl=q=>q[3].split("|").map(x=>x.trim()).filter(Boolean),ptemas=q=>tl(q).map(esc).join(" · ");
 const pdif=d=>d?`<span class="pill ${DCL[d]}">${DIF[d]}</span>`:"";
 const ptb=(a,b)=>a.localeCompare(b,"pt");
@@ -241,10 +242,10 @@ function raiox(){
  const tot=sel.length,soma=tot,multi=sel.some(q=>tl(q).length>1);let ang=0;
  const fat=fs.map(([t,n,w],i)=>{const a0=ang;ang+=w/soma*2*Math.PI;const c=t==="Outros"&&fs.length===8?8:i;
   return {t,n,w,c,svg:Math.abs(w-soma)<1e-9?`<circle class="s${c}" cx="50" cy="50" r="50"><title>${esc(t)}: ${n}</title></circle>`:`<path class="s${c}" d="${fatia(i,a0,ang)}"><title>${esc(t)}: ${n}</title></path>`}});
- const pie=tot?`<div class="pie"><svg viewBox="0 0 100 100" role="img" aria-label="Temas de ${esc(m)}">${fat.map(x=>x.svg).join("")}</svg><div class="leg">${fat.map(x=>`<button type="button" data-t="${esc(x.t)}" aria-pressed="${x.t===ft}"><i class="sw${x.c}"></i>${esc(x.t)}<em>${x.n} ${x.n===1?"questão":"questões"} (${Math.round(x.w/tot*100)}%)</em></button>`).join("")}</div></div>`:`<p class="muted">Nenhuma questão com esses filtros.</p>`;
+ const pie=tot?`<div class="pie"><svg viewBox="0 0 100 100" role="img" aria-label="Temas de ${esc(m)}">${fat.map(x=>x.svg).join("")}</svg><div class="leg">${fat.map(x=>`<button type="button" data-t="${esc(x.t)}" aria-pressed="${x.t===ft}"><i class="sw${x.c}"></i><span class="lt">${esc(x.t)}</span><em>${x.n} ${x.n===1?"questão":"questões"} (${Math.round(x.w/tot*100)}%)</em></button>`).join("")}</div></div>`:`<p class="muted">Nenhuma questão com esses filtros.</p>`;
  const pd=base.filter(q=>(!fa||q[0]===+fa)&&(!ft||tl(q).includes(ft))),nd=k=>pd.filter(q=>q[4]===k).length,T=pd.length;
  let x=0;const bar=T?`<svg class="dbar" viewBox="0 0 100 1" preserveAspectRatio="none" role="img" aria-label="Dificuldade">${[["facil","f"],["medio","m"],["dificil","d"]].map(([k,c])=>{const w=nd(k)/T*100,r=`<rect class="${c}" x="${x}" y="0" width="${w}" height="1"/>`;x+=w;return r}).join("")}</svg><p class="muted">${Object.keys(DIF).map(k=>`${DIF[k]}: ${nd(k)}`).join(" · ")} (de ${T}, sem o filtro de dificuldade)</p>`:"";
- $("rsaida").innerHTML=`<div class="rgrid"><div class="card"><h3>Temas mais recorrentes em ${esc(m)}</h3><p class="muted">${tot} de ${base.length} questões · clique num tema para filtrar${multi?". Uma questão com mais de um tema divide seu peso igualmente entre eles no gráfico e na porcentagem (a soma fecha em 100%); a contagem mostra todas as questões que têm o tema":""}</p>${pie}</div><div class="card"><h3>Dificuldade</h3>${bar||'<p class="muted">Sem dados.</p>'}</div></div>
+ $("rsaida").innerHTML=`<div class="rgrid"><div class="card"><h3>Temas mais recorrentes em ${esc(m)}</h3><p class="muted">${tot} de ${base.length} questões · clique num tema para filtrar${multi?". Questão com mais de um tema divide o peso entre eles (a soma fecha em 100%)":""}</p>${pie}</div><div class="card"><h3>Dificuldade</h3>${bar||'<p class="muted">Sem dados.</p>'}</div></div>
  ${(fa?[+fa]:[...new Set(base.map(q=>q[0]))].sort((x,y)=>y-x)).map(y=>linkProva(y,m)).join("")?`<div class="card rtab"><h3>Prova na íntegra</h3>${(fa?[+fa]:[...new Set(base.map(q=>q[0]))].sort((x,y)=>y-x)).map(y=>linkProva(y,m)).join("")}</div>`:""}<div class="card rtab"><h3>Questões (${lista.length})</h3>${lista.length?`<ul class="qs">${lista.map(q=>`<li><div class="qh"><b>${q[0]} · Q${q[2]}</b><span>${ptemas(q)}</span>${pdif(q[4])}</div>${det(q)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma questão com esses filtros.</p>'}</div>`}
 $("rsaida").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b||b.dataset.t==="Outros")return;$("rtema").value=$("rtema").value===b.dataset.t?"":b.dataset.t;raiox()});
 $("rmodo").onchange=$("rano").onchange=$("rtema").onchange=raiox;
@@ -252,7 +253,7 @@ $("rmat").onchange=$("rfano").onchange=$("rdif").onchange=()=>{$("rtema").value=
 function csvq(t){const R=[];let r=[],c="",q=false;t=t.replace(/^\uFEFF/,"");for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==";"){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&t[i+1]=="\n")i++;r.push(c);c="";R.push(r);r=[]}else c+=h}if(c!==""||r.length){r.push(c);R.push(r)}return R.filter(x=>x.length>1||x[0]!=="")}
 function lerQ(txt){const l=csvq(txt);if(!l.length||!l[0].slice(0,5).join(";").startsWith("ano;materia;numero;tema;dificuldade"))return null;const o=[];
  for(const [a,m,n,t,d="",e="",g=""] of l.slice(1)){if(/^20\d\d$/.test(a)&&m&&t&&/^\d+$/.test(n))o.push([+a,m,+n,t,d,e,g])}return o}
-function atualizarP(){fetch("/api/dados?arq=provas",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const l=csvq(txt);if(!l.length||l[0].join(";")!=="ano;materia;url")return;PV=l.slice(1).filter(x=>/^20\d\d$/.test(x[0])).map(x=>[+x[0],x[1],x[2]]);raiox()}).catch(()=>{})}
+function atualizarP(){fetch("/api/dados?arq=provas",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const l=csvq(txt);if(!l.length||!["ano;materia;url","ano;materia;url;gabarito"].includes(l[0].join(";")))return;PV=l.slice(1).filter(x=>/^20\d\d$/.test(x[0])).map(x=>[+x[0],x[1],x[2]||"",x[3]||""]);raiox()}).catch(()=>{})}
 function atualizarQ(){fetch("/api/dados?arq=questoes",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const q=lerQ(txt);if(!q)return;Q=q;
  const v=["rmodo","rano","rmat","rfano","rdif","rtema"].map(i=>$(i).value);raioxInit();["rmodo","rano","rmat","rfano","rdif"].forEach((i,k)=>{if([...$(i).options].some(o=>o.value===v[k]))$(i).value=v[k]});raiox()}).catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){atualizarQ();atualizarP()}});

@@ -7,7 +7,7 @@ const CURSOS = require("../cursos.json");
 
 const ARQUIVOS = {
   dados: { arquivo: "dados.csv", cabecalho: "ano;curso;vaga;corte;vagas;chamados;rodou_ate" },
-  provas: { arquivo: "provas.csv", cabecalho: "ano;materia;url" },
+  provas: { arquivo: "provas.csv", cabecalho: "ano;materia;url;gabarito" },
   questoes: { arquivo: "questoes.csv", cabecalho: "ano;materia;numero;tema;dificuldade;enunciado;gabarito" },
 };
 const CABECALHO = ARQUIVOS.dados.cabecalho;
@@ -97,20 +97,22 @@ function validarQuestoes(bruto) {
 function validarProvas(bruto) {
   const cab = ARQUIVOS.provas.cabecalho;
   const linhas = lerCsv(bruto);
-  if (!linhas.length || linhas[0].join(";") !== cab) return { erro: `A primeira linha deve ser: ${cab}` };
+  if (!linhas.length || (linhas[0].join(";") !== cab && linhas[0].join(";") !== "ano;materia;url")) return { erro: `A primeira linha deve ser: ${cab}` };
+  const bom = (u) => u === "" || (/^https?:\/\/[^\s"<>]+$/.test(u) && u.length <= 500);
   const vistos = new Set();
   const saida = [cab];
   for (let i = 1; i < linhas.length; i++) {
     const n = i + 1;
-    if (linhas[i].length !== 3) return { erro: `Linha ${n}: precisa de 3 campos (ano, matéria, link)` };
-    const [ano, materia, url] = linhas[i].map((x) => x.trim());
+    if (linhas[i].length < 3 || linhas[i].length > 4) return { erro: `Linha ${n}: precisa de 3 ou 4 campos (ano, matéria, link da prova, link do gabarito)` };
+    const [ano, materia, url, gab = ""] = linhas[i].map((x) => x.trim());
     if (!/^20\d\d$/.test(ano)) return { erro: `Linha ${n}: ano inválido (${ano})` };
     if (!MATERIAS.includes(materia)) return { erro: `Linha ${n}: matéria inválida (${materia})` };
-    if (!/^https?:\/\/[^\s"<>]+$/.test(url) || url.length > 500) return { erro: `Linha ${n}: o link deve começar com http:// ou https://, sem espaços (máx. 500 caracteres)` };
+    if (!bom(url) || !bom(gab)) return { erro: `Linha ${n}: os links devem começar com http:// ou https://, sem espaços (máx. 500 caracteres)` };
+    if (url === "" && gab === "") return { erro: `Linha ${n}: sem nenhum link` };
     const chave = `${ano}|${materia}`;
     if (vistos.has(chave)) return { erro: `Linha ${n}: repetida (${ano}, ${materia})` };
     vistos.add(chave);
-    saida.push([ano, materia, url].map(campo).join(";"));
+    saida.push([ano, materia, url, gab].map(campo).join(";"));
   }
   return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
 }

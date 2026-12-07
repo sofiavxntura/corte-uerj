@@ -27,10 +27,10 @@ if os.path.exists("questoes.csv"):
 provas=[]
 if os.path.exists("provas.csv"):
     for n,r in enumerate(csv.DictReader(open("provas.csv",encoding="utf-8-sig",newline=""),delimiter=";"),2):
-        u=r["url"].strip()
-        if not (r["materia"].strip() in MATERIAS and u.startswith(("http://","https://"))):
+        u=r["url"].strip();g=(r.get("gabarito") or "").strip()
+        if not (r["materia"].strip() in MATERIAS and (u or g) and all(x=="" or x.startswith(("http://","https://")) for x in (u,g))):
             raise SystemExit(f"Erro na linha {n} do provas.csv: {dict(r)}")
-        provas.append([int(r["ano"]),r["materia"].strip(),u])
+        provas.append([int(r["ano"]),r["materia"].strip(),u,g])
 data=json.dumps({"courses":courses,"rows":rows,"questoes":quest,"materias":MATERIAS,"provas":provas},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
 WRAP='<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>\n%s\n</body></html>\n'
 os.makedirs("public",exist_ok=True)
