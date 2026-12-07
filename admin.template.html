@@ -16,6 +16,7 @@ label{display:block;font-weight:600;font-size:.85rem;min-width:0}
 input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:500;color:var(--fg);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:10px 12px}
 td input,td select{margin:0}td input{min-width:5.5rem}td:last-child{min-width:13rem}
 .tq{min-width:0}.tq td:last-child{min-width:7.5rem}.tq td input{min-width:0}
+.qd{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}.qd summary{cursor:pointer;font-weight:600}.qd label{margin-top:10px}.qd textarea{min-height:7rem;font:inherit;font-weight:400;white-space:pre-wrap}
 textarea{min-height:16rem;font:12px/1.5 ui-monospace,monospace;white-space:pre}
 button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:12px;padding:11px 18px;background:var(--accent);color:var(--on)}
 button.sec{background:var(--soft);color:var(--fg)}button:disabled{opacity:.5;cursor:default}
@@ -50,19 +51,17 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{fon
 <h2>Questões do Raio-X</h2>
 <div class="row">
 <label>Ano do vestibular<input id="qano" type="number" min="2000" max="2099" step="1" list="qanos" required></label>
-<label>Matéria<input id="qmat" list="qmats" required autocomplete="off"></label>
+<label>Matéria<select id="qmat"></select></label>
 </div>
-<datalist id="qanos"></datalist><datalist id="qmats"></datalist><datalist id="qtemas"></datalist>
-<div class="scroll"><table class="tq"><thead><tr><th>Questão</th><th>Tema</th><th>Dificuldade</th></tr></thead><tbody id="qlinhas"></tbody></table></div>
-<p class="muted">Deixe o tema em branco para remover a questão. Use sempre a mesma grafia do tema (as sugestões ajudam), senão o gráfico separa em fatias diferentes.</p>
-<h3>Redação deste ano</h3>
-<label>Tema da redação<input id="qred" autocomplete="off"></label>
+<datalist id="qanos"></datalist><datalist id="qtemas"></datalist>
+<div id="qbloco"></div>
+<p class="muted">Deixe o tema em branco para remover a questão. Os temas sugeridos são só da matéria escolhida: use sempre a mesma grafia, senão o gráfico separa em fatias diferentes. Trocar de ano ou matéria sem salvar descarta o que você digitou.</p>
 <div class="acoes"><button id="salvarq">Salvar questões</button></div>
 </form>
 
 <details class="card" id="csvq-card">
 <summary>Editar o CSV das questões inteiro</summary>
-<p class="muted">Formato: <code>ano;materia;numero;tema;dificuldade</code> (facil, medio ou dificil; a Redação fica sem dificuldade).</p>
+<p class="muted">Formato: <code>ano;materia;numero;tema;dificuldade;enunciado;gabarito</code>. Textos com ponto e vírgula, aspas ou quebra de linha ficam entre aspas. Dificuldade: facil, medio ou dificil (a Redação fica sem).</p>
 <textarea id="csvq" aria-label="Conteúdo do questoes.csv" spellcheck="false"></textarea>
 <div class="acoes"><button id="salvar-csvq" type="button">Salvar o CSV das questões</button><button id="copiarq" type="button" class="sec">Copiar CSV</button></div>
 <p class="muted">Dica: copie e cole no <code>questoes.csv</code> do projeto para o GitHub ter a última versão.</p>
@@ -125,34 +124,44 @@ $("form").onsubmit=e=>{e.preventDefault();const a=$("ano").value.trim(),c=$("cur
 $("salvar-csv").onclick=()=>enviar($("csv").value);
 $("copiar").onclick=()=>{$("csv").select();navigator.clipboard?.writeText($("csv").value).then(()=>aviso("CSV copiado.","ok"),()=>aviso("Copie o texto selecionado (Ctrl+C).","atencao"))};
 $("recarregar").onclick=()=>carregar();
-// ---- Questões do Raio-X
-const CABQ="ano;materia;numero;tema;dificuldade",DIFS=[["","—"],["facil","Fácil"],["medio","Médio"],["dificil","Difícil"]],RED="Redação";
+// ---- Questões do Raio-X: linha = {ano,materia,numero,tema,dif,enun,gab}
+const CABQ="ano;materia;numero;tema;dificuldade;enunciado;gabarito",DIFS=[["","Escolha"],["facil","Fácil"],["medio","Médio"],["dificil","Difícil"]],RED="Redação";
 let quest=new Map();
-function lerCsvQ(txt){quest=new Map();for(const l of txt.replace(/^﻿/,"").split(/\r?\n/).slice(1)){if(!l.trim())continue;const [a,m,n,t="",d=""]=l.split(";");quest.set(a+"|"+m+"|"+(+n),{ano:a,materia:m,numero:+n,tema:t,dif:d})}}
-function gerarCsvQ(){const l=[...quest.values()].sort((p,q)=>p.ano-q.ano||(p.materia===RED)-(q.materia===RED)||p.materia.localeCompare(q.materia,"pt")||p.numero-q.numero);
- return [CABQ,...l.map(r=>[r.ano,r.materia,r.numero,r.tema,r.dif].join(";"))].join("\n")+"\n"}
-function mostrarQ(){const a=$("qano").value,m=$("qmat").value.trim(),mx=Math.max(10,...[...quest.values()].filter(r=>r.ano===a&&r.materia===m).map(r=>r.numero));
- $("qlinhas").innerHTML=Array.from({length:mx},(_,i)=>{const n=i+1,r=quest.get(a+"|"+m+"|"+n)||{tema:"",dif:""};
-  return `<tr><td>Q${n}</td><td><input data-q="${n}" data-f="tema" value="${esc(r.tema)}" list="qtemas" autocomplete="off" aria-label="Tema da questão ${n}"></td><td><select data-q="${n}" data-f="dif" aria-label="Dificuldade da questão ${n}">${DIFS.map(([v,t])=>`<option value="${v}"${v===r.dif?" selected":""}>${t}</option>`).join("")}</select></td></tr>`}).join("");
- const R=quest.get(a+"|"+RED+"|1");$("qred").value=R?R.tema:"";
- $("qtemas").innerHTML=[...new Set([...quest.values()].filter(r=>r.materia===m).map(r=>r.tema))].sort().map(t=>`<option value="${esc(t)}">`).join("")}
+function csvq(t){const R=[];let r=[],c="",q=false;t=t.replace(/^﻿/,"");for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==";"){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&t[i+1]=="\n")i++;r.push(c);c="";R.push(r);r=[]}else c+=h}if(c!==""||r.length){r.push(c);R.push(r)}return R.filter(x=>x.length>1||x[0]!=="")}
+const campo=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+function lerCsvQ(txt){quest=new Map();for(const [a,m,n,t="",d="",e="",g=""] of csvq(txt).slice(1))quest.set(a+"|"+m+"|"+(+n),{ano:a,materia:m,numero:+n,tema:t,dif:d,enun:e,gab:g})}
+function gerarCsvQ(){const l=[...quest.values()].sort((p,q)=>p.ano-q.ano||MATERIAS.indexOf(p.materia)-MATERIAS.indexOf(q.materia)||p.numero-q.numero);
+ return [CABQ,...l.map(r=>[r.ano,r.materia,r.numero,r.tema,r.dif,r.enun,r.gab].map(campo).join(";"))].join("\n")+"\n"}
+function mostrarQ(){const a=$("qano").value,m=$("qmat").value;
+ $("qtemas").innerHTML=[...new Set([...quest.values()].filter(r=>r.materia===m).map(r=>r.tema))].sort().map(t=>`<option value="${esc(t)}">`).join("");
+ if(m===RED){const R=quest.get(a+"|"+RED+"|1")||{tema:"",enun:""};
+  $("qbloco").innerHTML=`<label>Tema da redação<input data-f="tema" value="${esc(R.tema)}" autocomplete="off"></label><label>Enunciado (proposta e textos de apoio)<textarea data-f="enun" spellcheck="false">${esc(R.enun)}</textarea></label>`;return}
+ const mx=Math.max(10,...[...quest.values()].filter(r=>r.ano===a&&r.materia===m).map(r=>r.numero));
+ $("qbloco").innerHTML=Array.from({length:mx},(_,i)=>{const n=i+1,r=quest.get(a+"|"+m+"|"+n)||{tema:"",dif:"",enun:"",gab:""};
+  return `<details class="qd"${r.tema?"":""}><summary>Q${n} · <span>${esc(r.tema||"vazia")}</span></summary>
+<div class="row"><label>Tema<input data-q="${n}" data-f="tema" value="${esc(r.tema)}" list="qtemas" autocomplete="off"></label><label>Dificuldade<select data-q="${n}" data-f="dif">${DIFS.map(([v,x])=>`<option value="${v}"${v===r.dif?" selected":""}>${x}</option>`).join("")}</select></label></div>
+<label>Enunciado<textarea data-q="${n}" data-f="enun" spellcheck="false">${esc(r.enun)}</textarea></label>
+<label>Gabarito<textarea data-q="${n}" data-f="gab" spellcheck="false">${esc(r.gab)}</textarea></label></details>`}).join("")}
 function carregarQ(){return fetch("/api/dados?arq=questoes",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{lerCsvQ(t);$("csvq").value=gerarCsvQ();
   $("qanos").innerHTML=[...new Set([...quest.values()].map(r=>r.ano))].sort().map(a=>`<option value="${a}">`).join("");
-  $("qmats").innerHTML=[...new Set([...MATERIAS,...[...quest.values()].map(r=>r.materia).filter(m=>m!==RED)])].sort((a,b)=>a.localeCompare(b,"pt")).map(m=>`<option value="${esc(m)}">`).join("");
+  if(!$("qmat").options.length)$("qmat").innerHTML=MATERIAS.map(m=>`<option>${esc(m)}</option>`).join("");
   if(!$("qano").value)$("qano").value=[...quest.values()].map(r=>r.ano).sort().pop()||new Date().getFullYear();
-  if(!$("qmat").value)$("qmat").value=[...quest.values()].find(r=>r.materia!==RED)?.materia||"Matemática";mostrarQ()}).catch(()=>{})}
+  if(!$("qmat").dataset.ok){$("qmat").value=[...quest.values()].find(r=>r.materia!==RED)?.materia||"Matemática";$("qmat").dataset.ok=1}
+  mostrarQ()}).catch(()=>{})}
+$("qbloco").addEventListener("input",e=>{if(e.target.dataset.f==="tema"&&e.target.dataset.q)e.target.closest("details").querySelector("summary span").textContent=e.target.value||"vazia"});
 function enviarQ(texto){const b=$("salvarq"),b2=$("salvar-csvq");b.disabled=b2.disabled=true;aviso("Salvando questões...");
  return fetch("/api/dados?arq=questoes",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:texto}).then(r=>r.json().catch(()=>({erro:"Resposta inesperada."})).then(j=>({ok:r.ok,j})))
   .then(({ok,j})=>{if(!ok)throw new Error(j.erro||"Erro ao salvar.");return carregarQ().then(()=>aviso(`Questões salvas (${j.linhas}). A aba Raio-X já mostra os novos dados.`,"ok"))})
   .catch(e=>aviso(e.message||"Falha de conexão. Nada foi salvo.","erro")).finally(()=>{b.disabled=b2.disabled=false})}
-$("qano").oninput=$("qmat").oninput=mostrarQ;
-$("formq").onsubmit=e=>{e.preventDefault();const a=$("qano").value.trim(),m=$("qmat").value.trim();
+$("qano").onchange=$("qmat").onchange=mostrarQ;
+$("formq").onsubmit=e=>{e.preventDefault();const a=$("qano").value.trim(),m=$("qmat").value;
  if(!/^20\d\d$/.test(a)){aviso("Digite um ano com 4 dígitos, como 2025.","erro");return}
- if(!m||m===RED||m.includes(";")){aviso("Digite o nome da matéria (a redação tem campo próprio).","erro");return}
  const novo=new Map(quest);for(const k of [...novo.keys()])if(k.startsWith(a+"|"+m+"|"))novo.delete(k);
- for(const t of document.querySelectorAll("#qlinhas [data-f=tema]")){const n=+t.dataset.q,tema=t.value.trim().replace(/;/g,","),d=document.querySelector(`#qlinhas [data-q="${n}"][data-f=dif]`).value;
-  if(!tema)continue;if(!d){aviso(`Escolha a dificuldade da questão ${n}.`,"erro");return}novo.set(a+"|"+m+"|"+n,{ano:a,materia:m,numero:n,tema,dif:d})}
- const red=$("qred").value.trim().replace(/;/g,",");novo.delete(a+"|"+RED+"|1");if(red)novo.set(a+"|"+RED+"|1",{ano:a,materia:RED,numero:1,tema:red,dif:""});
+ const lim=s=>s.replace(/\r\n?/g,"\n").trim();
+ if(m===RED){const tema=lim($("qbloco").querySelector("[data-f=tema]").value);if(tema)novo.set(a+"|"+RED+"|1",{ano:a,materia:RED,numero:1,tema,dif:"",enun:lim($("qbloco").querySelector("[data-f=enun]").value),gab:""})}
+ else for(const t of $("qbloco").querySelectorAll("input[data-f=tema]")){const n=+t.dataset.q,g=f=>$("qbloco").querySelector(`[data-q="${n}"][data-f=${f}]`).value,tema=lim(t.value),d=g("dif");
+  if(!tema)continue;if(!d){aviso(`Escolha a dificuldade da questão ${n}.`,"erro");return}
+  novo.set(a+"|"+m+"|"+n,{ano:a,materia:m,numero:n,tema,dif:d,enun:lim(g("enun")),gab:lim(g("gab"))})}
  const antes=quest;quest=novo;const t=gerarCsvQ();quest=antes;enviarQ(t)};
 $("salvar-csvq").onclick=()=>enviarQ($("csvq").value);
 $("copiarq").onclick=()=>{$("csvq").select();navigator.clipboard?.writeText($("csvq").value).then(()=>aviso("CSV copiado.","ok"),()=>aviso("Copie o texto selecionado (Ctrl+C).","atencao"))};

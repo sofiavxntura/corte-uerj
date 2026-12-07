@@ -7,7 +7,7 @@ const CURSOS = require("../cursos.json");
 
 const ARQUIVOS = {
   dados: { arquivo: "dados.csv", cabecalho: "ano;curso;vaga;corte;vagas;chamados;rodou_ate" },
-  questoes: { arquivo: "questoes.csv", cabecalho: "ano;materia;numero;tema;dificuldade" },
+  questoes: { arquivo: "questoes.csv", cabecalho: "ano;materia;numero;tema;dificuldade;enunciado;gabarito" },
 };
 const CABECALHO = ARQUIVOS.dados.cabecalho;
 const VAGAS = ["nr", "rp", "ni", "pcd", "res", "tot"];
@@ -42,27 +42,54 @@ function validar(bruto) {
   return { texto: linhas.join("\n") + "\n", linhas: linhas.length - 1 };
 }
 
+const MATERIAS = require("../materias.json");
+const CAB_ANTIGO = "ano;materia;numero;tema;dificuldade";
+
+// leitor de CSV com ; e aspas (campos com quebra de linha ficam entre aspas)
+function lerCsv(t) {
+  const R = [];
+  let r = [], c = "", q = false;
+  t = String(t).replace(/^\uFEFF/, "");
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) {
+      if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ";") { r.push(c); c = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; r.push(c); c = ""; R.push(r); r = []; }
+    else c += ch;
+  }
+  if (c !== "" || r.length) { r.push(c); R.push(r); }
+  return R.filter((x) => x.length > 1 || x[0] !== "");
+}
+const campo = (s) => (/[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
+
 function validarQuestoes(bruto) {
   const cab = ARQUIVOS.questoes.cabecalho;
-  const linhas = String(bruto).replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim() !== "");
-  if (linhas[0] !== cab) return { erro: `A primeira linha deve ser: ${cab}` };
+  const linhas = lerCsv(bruto);
+  const j = (x) => x.join(";");
+  if (!linhas.length || (j(linhas[0]) !== cab && j(linhas[0]) !== CAB_ANTIGO)) return { erro: `A primeira linha deve ser: ${cab}` };
   const vistos = new Set();
+  const saida = [cab];
   for (let i = 1; i < linhas.length; i++) {
     const n = i + 1;
-    const c = linhas[i].split(";");
-    if (c.length !== 5) return { erro: `Linha ${n}: precisa de 5 campos separados por ;` };
-    const [ano, materia, numero, tema, dif] = c;
+    const c = linhas[i];
+    if (c.length < 5 || c.length > 7) return { erro: `Linha ${n}: precisa de 5 a 7 campos (ano, matéria, número, tema, dificuldade, enunciado, gabarito)` };
+    const [ano, materia, numero, tema, dif, enun = "", gab = ""] = c.map((x) => x.replace(/\r\n?/g, "\n"));
     if (!/^20\d\d$/.test(ano)) return { erro: `Linha ${n}: ano inválido (${ano})` };
-    if (materia.trim() === "" || materia.length > 40) return { erro: `Linha ${n}: matéria vazia ou longa demais` };
+    if (!MATERIAS.includes(materia)) return { erro: `Linha ${n}: matéria inválida (${materia}). Use: ${MATERIAS.join(", ")}` };
     if (!/^\d{1,2}$/.test(numero) || Number(numero) < 1) return { erro: `Linha ${n}: número da questão deve ser de 1 a 99` };
     if (tema.trim() === "" || tema.length > 80) return { erro: `Linha ${n}: tema vazio ou longo demais` };
     if (!["facil", "medio", "dificil", ""].includes(dif)) return { erro: `Linha ${n}: dificuldade deve ser facil, medio, dificil (ou vazia na Redação)` };
     if ((dif === "") !== (materia === "Redação")) return { erro: `Linha ${n}: só a Redação fica sem dificuldade` };
+    if (enun.length > 4000) return { erro: `Linha ${n}: enunciado passa de 4000 caracteres` };
+    if (gab.length > 3000) return { erro: `Linha ${n}: gabarito passa de 3000 caracteres` };
     const chave = `${ano}|${materia}|${numero}`;
     if (vistos.has(chave)) return { erro: `Linha ${n}: repetida (${ano}, ${materia}, ${numero})` };
     vistos.add(chave);
+    saida.push([ano, materia, numero, tema.trim(), dif, enun.trim(), gab.trim()].map(campo).join(";"));
   }
-  return { texto: linhas.join("\n") + "\n", linhas: linhas.length - 1 };
+  return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
 }
 
 function doArquivo(cfg) {

@@ -46,7 +46,8 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 .pill.md{background:var(--warnbg);color:var(--warn)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:16px;margin-top:16px;align-items:start}
 .rgrid h3,.card h3{margin:0 0 10px;font-size:1.05rem}
-.rtab{margin-top:16px}.qs{list-style:none;margin:0;padding:0}.qs li{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.qs li:first-child{border-top:0}
+.rtab{margin-top:16px}.qs{list-style:none;margin:0;padding:0}.qs li{padding:8px 0;border-top:1px solid var(--line)}.qs li:first-child{border-top:0}.qh{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.enun{margin-top:6px}.enun summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.85rem}.txt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:.9rem}
 .qs b{min-width:2.2rem}.qs span{flex:1;min-width:0}
 .pie{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:12px}.pie svg{width:min(100%,15rem);height:auto;flex:none}
 .pie path,.pie circle{stroke:var(--surface);stroke-width:.8}
@@ -205,10 +206,11 @@ function atualizar(){fetch("/api/dados",{cache:"no-store"}).then(r=>r.ok?r.text(
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizar()});
 // ---- Raio-X das provas: Q = [ano,materia,numero,tema,dificuldade]
 let Q=DATA.questoes||[];const RED="Redação",DIF={facil:"Fácil",medio:"Médio",dificil:"Difícil"},DCL={facil:"ok",medio:"md",dificil:"no"};
+const det=q=>[["Enunciado",q[5]],["Gabarito",q[6]]].filter(x=>x[1]).map(([t,x])=>`<details class="enun"><summary>${t}</summary><div class="txt">${esc(x)}</div></details>`).join("");
 const pdif=d=>d?`<span class="pill ${DCL[d]}">${DIF[d]}</span>`:"";
 const ptb=(a,b)=>a.localeCompare(b,"pt");
 function raioxInit(){
- const an=[...new Set(Q.map(q=>q[0]))].sort(),ms=[...new Set(Q.filter(q=>q[1]!==RED).map(q=>q[1]))].sort(ptb);
+ const an=[...new Set(Q.map(q=>q[0]))].sort(),ms=(DATA.materias||[]).filter(m=>m!==RED);
  $("rano").innerHTML=opts([...an].reverse().map(a=>[a,a]));
  $("rmat").innerHTML=opts(ms.map(m=>[m,m]));
  $("rfano").innerHTML=opts([["","Todos os anos"],...an.map(a=>[a,a])]);
@@ -218,11 +220,11 @@ function raiox(){
  $("rvazio").hidden=Q.length>0;$("rcontrole").hidden=!Q.length;if(!Q.length){$("rsaida").innerHTML="";return}
  const modo=$("rmodo").value,porAno=modo==="ano";
  $("l-rano").hidden=!porAno;for(const x of ["rmat","rfano","rtema","rdif"])$("l-"+x).hidden=porAno;
- if(porAno){const a=+$("rano").value,qs=Q.filter(q=>q[0]===a),ms=[...new Set(qs.filter(q=>q[1]!==RED).map(q=>q[1]))].sort(ptb);
-  const cont=l=>Object.keys(DIF).map(d=>`${l.filter(q=>q[4]===d).length} ${DIF[d].toLowerCase()}${l.filter(q=>q[4]===d).length===1?"":"s"}`).join(" · ");
-  const card=m=>{const l=qs.filter(q=>q[1]===m).sort((x,y)=>x[2]-y[2]);return `<div class="card"><h3>${esc(m)}</h3><p class="muted">${cont(l)}</p><ul class="qs">${l.map(q=>`<li><b>Q${q[2]}</b><span>${esc(q[3])}</span>${pdif(q[4])}</li>`).join("")}</ul></div>`};
+ if(porAno){const a=+$("rano").value,qs=Q.filter(q=>q[0]===a),ms=(DATA.materias||[]).filter(m=>m!==RED&&qs.some(q=>q[1]===m));
+  const PL={facil:["fácil","fáceis"],medio:["médio","médios"],dificil:["difícil","difíceis"]},cont=l=>Object.keys(DIF).map(d=>{const n=l.filter(q=>q[4]===d).length;return `${n} ${PL[d][n===1?0:1]}`}).join(" · ");
+  const card=m=>{const l=qs.filter(q=>q[1]===m).sort((x,y)=>x[2]-y[2]);return `<div class="card"><h3>${esc(m)}</h3><p class="muted">${cont(l)}</p><ul class="qs">${l.map(q=>`<li><div class="qh"><b>Q${q[2]}</b><span>${esc(q[3])}</span>${pdif(q[4])}</div>${det(q)}</li>`).join("")}</ul></div>`};
   const red=qs.filter(q=>q[1]===RED);
-  $("rsaida").innerHTML=`<div class="rgrid">${ms.map(card).join("")}${red.length?`<div class="card"><h3>Redação</h3><ul class="qs">${red.map(q=>`<li><span>${esc(q[3])}</span></li>`).join("")}</ul></div>`:""}</div>`;return}
+  $("rsaida").innerHTML=`<div class="rgrid">${ms.map(card).join("")}${red.length?`<div class="card"><h3>Redação</h3><ul class="qs">${red.map(q=>`<li><div class="qh"><span>${esc(q[3])}</span></div>${det(q)}</li>`).join("")}</ul></div>`:""}</div>`;return}
  const m=$("rmat").value,base=Q.filter(q=>q[1]===m),fa=$("rfano").value,fd=$("rdif").value;
  const sel=base.filter(q=>(!fa||q[0]===+fa)&&(!fd||q[4]===fd));
  const temas=[...new Set(sel.map(q=>q[3]))].sort(ptb),ant=$("rtema").value;
@@ -238,12 +240,13 @@ function raiox(){
  const pd=base.filter(q=>(!fa||q[0]===+fa)&&(!ft||q[3]===ft)),nd=k=>pd.filter(q=>q[4]===k).length,T=pd.length;
  let x=0;const bar=T?`<svg class="dbar" viewBox="0 0 100 1" preserveAspectRatio="none" role="img" aria-label="Dificuldade">${[["facil","f"],["medio","m"],["dificil","d"]].map(([k,c])=>{const w=nd(k)/T*100,r=`<rect class="${c}" x="${x}" y="0" width="${w}" height="1"/>`;x+=w;return r}).join("")}</svg><p class="muted">${Object.keys(DIF).map(k=>`${DIF[k]}: ${nd(k)}`).join(" · ")} (de ${T}, sem o filtro de dificuldade)</p>`:"";
  $("rsaida").innerHTML=`<div class="rgrid"><div class="card"><h3>Temas mais recorrentes em ${esc(m)}</h3><p class="muted">${tot} de ${base.length} questões · clique num tema para filtrar</p>${pie}</div><div class="card"><h3>Dificuldade</h3>${bar||'<p class="muted">Sem dados.</p>'}</div></div>
- <div class="card rtab"><h3>Questões (${lista.length})</h3>${"<div class=\"scroll\"><table>"+tabela(["Ano","Nº","Tema","Dificuldade"],lista.map(q=>[q[0],q[2],esc(q[3]),pdif(q[4])]),"Nenhuma questão com esses filtros.")+"</table></div>"}</div>`}
+ <div class="card rtab"><h3>Questões (${lista.length})</h3>${lista.length?`<ul class="qs">${lista.map(q=>`<li><div class="qh"><b>${q[0]} · Q${q[2]}</b><span>${esc(q[3])}</span>${pdif(q[4])}</div>${det(q)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma questão com esses filtros.</p>'}</div>`}
 $("rsaida").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b||b.dataset.t==="Outros")return;$("rtema").value=$("rtema").value===b.dataset.t?"":b.dataset.t;raiox()});
 $("rmodo").onchange=$("rano").onchange=$("rtema").onchange=raiox;
 $("rmat").onchange=$("rfano").onchange=$("rdif").onchange=()=>{$("rtema").value="";raiox()};
-function lerQ(txt){const l=txt.replace(/^\uFEFF/,"").split(/\r?\n/);if(l[0]!=="ano;materia;numero;tema;dificuldade")return null;const o=[];
- for(const x of l.slice(1)){if(!x.trim())continue;const [a,m,n,t,d=""]=x.split(";");if(/^20\d\d$/.test(a)&&m&&t&&/^\d+$/.test(n))o.push([+a,m,+n,t,d])}return o}
+function csvq(t){const R=[];let r=[],c="",q=false;t=t.replace(/^\uFEFF/,"");for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==";"){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&t[i+1]=="\n")i++;r.push(c);c="";R.push(r);r=[]}else c+=h}if(c!==""||r.length){r.push(c);R.push(r)}return R.filter(x=>x.length>1||x[0]!=="")}
+function lerQ(txt){const l=csvq(txt);if(!l.length||!l[0].slice(0,5).join(";").startsWith("ano;materia;numero;tema;dificuldade"))return null;const o=[];
+ for(const [a,m,n,t,d="",e="",g=""] of l.slice(1)){if(/^20\d\d$/.test(a)&&m&&t&&/^\d+$/.test(n))o.push([+a,m,+n,t,d,e,g])}return o}
 function atualizarQ(){fetch("/api/dados?arq=questoes",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const q=lerQ(txt);if(!q)return;Q=q;
  const v=["rmodo","rano","rmat","rfano","rdif","rtema"].map(i=>$(i).value);raioxInit();["rmodo","rano","rmat","rfano","rdif"].forEach((i,k)=>{if([...$(i).options].some(o=>o.value===v[k]))$(i).value=v[k]});raiox()}).catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizarQ()});

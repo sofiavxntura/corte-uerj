@@ -1,2 +1,3 @@
-ano;materia;numero;tema;dificuldade
-2026;Matemática;1;Exemplo - Geometria (apague depois);medio
+ano;materia;numero;tema;dificuldade;enunciado;gabarito
+2026;Matemática;1;Exemplo - Geometria (apague depois);medio;"Texto de exemplo só para ver como o enunciado aparece no site.
+Apague esta questão depois.";"Texto de exemplo do gabarito."
