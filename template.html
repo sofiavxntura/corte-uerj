@@ -3,10 +3,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* layout: faixa escura com abas em pílula; cartões sobrepostos; simulador com placar fixo ao lado */
-:root{--bg:#f3f5fb;--surface:#fff;--soft:#edf1fa;--fg:#101830;--muted:#5b6684;--line:#e0e5f2;--accent:#2f55e6;--on:#fff;--hero:#101a3d;--herofg:#fff;--heromuted:#aab6e0;--ok:#0b7a55;--okbg:#dcf5ea;--bad:#b42318;--badbg:#fde7e5;--shadow:0 8px 28px rgba(20,32,80,.08);
+:root{--p0:#2f55e6;--p1:#e8590c;--p2:#0b7a55;--p3:#a61e8c;--p4:#b88700;--p5:#0a8aa8;--p6:#8a4fd6;--p7:#d6336c;--p8:#8d96b3;--warn:#8a5a00;--warnbg:#fdf0cc;--bg:#f3f5fb;--surface:#fff;--soft:#edf1fa;--fg:#101830;--muted:#5b6684;--line:#e0e5f2;--accent:#2f55e6;--on:#fff;--hero:#101a3d;--herofg:#fff;--heromuted:#aab6e0;--ok:#0b7a55;--okbg:#dcf5ea;--bad:#b42318;--badbg:#fde7e5;--shadow:0 8px 28px rgba(20,32,80,.08);
 --display:Sora,system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f1f;--surface:#131a30;--soft:#1b2440;--fg:#edf0fa;--muted:#9ba6c8;--line:#27314f;--accent:#8aa2ff;--on:#0a0f1f;--hero:#151f45;--ok:#5ed7a6;--okbg:#10352a;--bad:#ff9b91;--badbg:#42191c;--shadow:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0a0f1f;--surface:#131a30;--soft:#1b2440;--fg:#edf0fa;--muted:#9ba6c8;--line:#27314f;--accent:#8aa2ff;--on:#0a0f1f;--hero:#151f45;--ok:#5ed7a6;--okbg:#10352a;--bad:#ff9b91;--badbg:#42191c;--shadow:none;color-scheme:dark}
+:root[data-theme="dark"]{--p0:#8aa2ff;--p1:#ff9f6b;--p2:#5ed7a6;--p3:#e58ad6;--p4:#f0c93e;--p5:#5fd0ea;--p6:#c4a1ff;--p7:#ff8fb3;--p8:#7c87a8;--warn:#f0c93e;--warnbg:#3a3010;--bg:#0a0f1f;--surface:#131a30;--soft:#1b2440;--fg:#edf0fa;--muted:#9ba6c8;--line:#27314f;--accent:#8aa2ff;--on:#0a0f1f;--hero:#151f45;--ok:#5ed7a6;--okbg:#10352a;--bad:#ff9b91;--badbg:#42191c;--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
 .in{max-width:66rem;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -43,6 +43,20 @@ fieldset{border:0;padding:0;margin:0 0 18px}.seg{display:grid;grid-template-colu
 th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{font-size:.75rem;color:var(--muted);font-weight:600}tbody tr:last-child td{border:0}
 .chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:16px}
 .col{text-align:center;font-size:.8rem;font-weight:600}.plot{position:relative;height:200px;margin:4px 0 6px;background:var(--soft);border-radius:12px;overflow:hidden}
+.pill.md{background:var(--warnbg);color:var(--warn)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:16px;margin-top:16px;align-items:start}
+.rgrid h3,.card h3{margin:0 0 10px;font-size:1.05rem}
+.rtab{margin-top:16px}.qs{list-style:none;margin:0;padding:0}.qs li{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.qs li:first-child{border-top:0}
+.qs b{min-width:2.2rem}.qs span{flex:1;min-width:0}
+.pie{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:12px}.pie svg{width:min(100%,15rem);height:auto;flex:none}
+.pie path,.pie circle{stroke:var(--surface);stroke-width:.8}
+.s0{fill:var(--p0)}.s1{fill:var(--p1)}.s2{fill:var(--p2)}.s3{fill:var(--p3)}.s4{fill:var(--p4)}.s5{fill:var(--p5)}.s6{fill:var(--p6)}.s7{fill:var(--p7)}.s8{fill:var(--p8)}
+.leg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:12rem}
+.leg button{display:flex;gap:8px;align-items:center;text-align:left;background:none;border:0;border-radius:10px;padding:6px 8px;color:inherit;font:inherit;cursor:pointer}
+.leg button:hover,.leg button[aria-pressed="true"]{background:var(--soft)}
+.leg i{width:.8rem;height:.8rem;border-radius:3px;flex:none}.leg em{font-style:normal;color:var(--muted);margin-left:auto;white-space:nowrap}
+.sw0{background:var(--p0)}.sw1{background:var(--p1)}.sw2{background:var(--p2)}.sw3{background:var(--p3)}.sw4{background:var(--p4)}.sw5{background:var(--p5)}.sw6{background:var(--p6)}.sw7{background:var(--p7)}.sw8{background:var(--p8)}
+.dbar{display:block;width:100%;height:1.1rem;border-radius:99px;margin:6px 0}.dbar .f{fill:var(--ok)}.dbar .m{fill:var(--warn)}.dbar .d{fill:var(--bad)}
 .alto{color:var(--bad);font-weight:700}.plot i.alto{background:var(--bad)}
 .plot i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);border-radius:8px 8px 0 0}.plot u{position:absolute;left:0;right:0;border-top:3px dashed var(--fg)}
 @media (max-width:480px){nav{display:flex;flex-wrap:nowrap}nav a{flex:1;text-align:center;padding:8px 4px}}
@@ -50,7 +64,7 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 </style>
 <header><div class="in">
 <h1>Corte UERJ</h1><p>Simulador e histórico do Vestibular Estadual. Projeto independente, sem vínculo com a UERJ.</p>
-<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#pesos">Pesos</a><a href="#dados">Fontes</a></nav>
+<nav><a href="#simulador">Simulador</a><a href="#historico">Histórico</a><a href="#raio-x">Raio-x</a><a href="#pesos">Pesos</a><a href="#dados">Fontes</a></nav>
 </div></header>
 <main class="in">
 <section id="p-simulador">
@@ -78,6 +92,20 @@ th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{f
 <div class="card"><h2>Nota de corte por ano</h2><div class="chart" id="graf"></div><p class="muted" id="legenda"></p></div>
 <div class="card"><h2>Chamadas e reclassificações</h2><div class="scroll"><table id="det"></table></div></div>
 <div class="card"><h2>Todos os cursos</h2><label>Buscar curso ou campus<input id="busca" type="search"></label><div class="scroll"><table id="geral"></table></div></div>
+</section>
+
+<section id="p-raio-x" hidden>
+<div class="card" id="rvazio" hidden><h2>Raio-x das provas</h2><p class="muted">Ainda não há questões cadastradas. Preencha o arquivo questoes.csv (passo a passo no README) e rode python build.py.</p></div>
+<div class="card row" id="rcontrole">
+<label>Ver por<select id="rmodo"><option value="ano">Ano do vestibular</option><option value="materia">Matéria</option></select></label>
+<label id="l-rano">Ano do vestibular<select id="rano"></select></label>
+<label id="l-rmat">Matéria<select id="rmat"></select></label>
+<label id="l-rfano">Ano<select id="rfano"></select></label>
+<label id="l-rtema">Tema<select id="rtema"></select></label>
+<label id="l-rdif">Dificuldade<select id="rdif"></select></label>
+</div>
+<div id="rsaida"></div>
+<p class="muted">Tema e nível de dificuldade são classificações do autor do site, não dados oficiais da UERJ. Somente edições com Exame Discursivo normal.</p>
 </section>
 
 <section id="p-pesos" hidden>
@@ -151,13 +179,13 @@ function historico(){
  for(const e of $("graf").querySelectorAll("[data-base]"))e.style.bottom=e.dataset.base+"%";
  $("legenda").textContent="Escala de 0 a 100. De 2021 a 2023 o vestibular teve outro formato, por isso o padrão compara com 2019 e 2020."+(mesma?` A linha tracejada é a sua nota simulada (${f(nota)}).`:"")+" Em vermelho, o corte mais alto. *2019 usa a última reclassificação.";
  const nd=x=>x==null?"sem dado":esc(x);
- $("det").innerHTML=tabela(["Ano","Corte","Vagas da cota","Chamados da cota","Vagas totais do curso","A lista rodou até (curso todo)"],[...anos].reverse().map(y=>{const r=get(y,c,v),t=get(y,c,"tot");return [rotulo(y),cs(r,maximo(c,v)),nd(r?.[4]),nd(r?.[5]),nd(t?.[4]),nd(t?.[6])]}));
+ $("det").innerHTML=tabela(["Ano","Corte","Vagas da cota","Vagas totais do curso","Ocupadas pela reserva (qualquer cota)","Chamados no total","A lista rodou até (curso todo)"],[...anos].reverse().map(y=>{const r=get(y,c,v),t=get(y,c,"tot"),s=get(y,c,"res");return [rotulo(y),cs(r,maximo(c,v)),nd(r?.[4]),nd(t?.[4]),nd(s?.[4]),nd(t?.[5]),nd(t?.[6])]}));
  const q=norm($("busca").value);
  $("geral").innerHTML=tabela(["Curso",...anos],nomes.filter(x=>norm(x).includes(q)).map(x=>[esc(x),...anos.map(y=>{const r=get(y,x,v);return tem(r)?f(r[3]):r?.[3]==="-"?"NC":"–"})]));
 }
 function pesos(){const q=norm($("pbusca").value);
  $("provas").innerHTML=tabela(["Curso","Peso 2","Peso 1","Peso 1"],nomes.filter(n=>norm([n,...DATA.courses[n]].join(" ")).includes(q)).map(n=>[esc(n),...DATA.courses[n],"Redação"]))}
-function aba(){const t=["simulador","historico","pesos","dados"],h=location.hash.slice(1),cur=t.includes(h)?h:"simulador";
+function aba(){const t=["simulador","historico","raio-x","pesos","dados"],h=location.hash.slice(1),cur=t.includes(h)?h:"simulador";
  t.forEach(x=>$("p-"+x).hidden=x!==cur);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
 function tudo(){indexar();simular();historico()}
 $("form").addEventListener("submit",e=>e.preventDefault());
@@ -169,11 +197,50 @@ $("pbusca").oninput=pesos;
 
 function lerCsv(txt){const rows=[];
  for(const l of txt.replace(/^\uFEFF/,"").split(/\r?\n/).slice(1)){if(!l.trim())continue;const [a,c,v,co="",vg="",ch="",ro=""]=l.split(";");
-  if(!/^20\d\d$/.test(a)||!Object.hasOwn(DATA.courses,c)||(v!=="tot"&&!Object.hasOwn(V,v)))continue;
+  if(!/^20\d\d$/.test(a)||!Object.hasOwn(DATA.courses,c)||(v!=="tot"&&v!=="res"&&!Object.hasOwn(V,v)))continue;
   rows.push([+a,c,v,co===""?null:co==="-"?"-":Number(co.replace(",",".")),vg===""?null:+vg,ch===""?null:+ch,ro||null])}
  return rows}
 // busca os dados salvos no admin; se falhar, fica com os dados do build
 function atualizar(){fetch("/api/dados",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{const rows=lerCsv(txt);if(rows.length>100){DATA.rows=rows;tudo()}}).catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizar()});
-addEventListener("hashchange",aba);tudo();pesos();aba();atualizar();
+// ---- Raio-x das provas: Q = [ano,materia,numero,tema,dificuldade]
+const Q=DATA.questoes||[],RED="Redação",DIF={facil:"Fácil",medio:"Médio",dificil:"Difícil"},DCL={facil:"ok",medio:"md",dificil:"no"};
+const pdif=d=>d?`<span class="pill ${DCL[d]}">${DIF[d]}</span>`:"";
+const ptb=(a,b)=>a.localeCompare(b,"pt");
+function raioxInit(){
+ const an=[...new Set(Q.map(q=>q[0]))].sort(),ms=[...new Set(Q.filter(q=>q[1]!==RED).map(q=>q[1]))].sort(ptb);
+ $("rano").innerHTML=opts([...an].reverse().map(a=>[a,a]));
+ $("rmat").innerHTML=opts(ms.map(m=>[m,m]));
+ $("rfano").innerHTML=opts([["","Todos os anos"],...an.map(a=>[a,a])]);
+ $("rdif").innerHTML=opts([["","Todas"],...Object.entries(DIF)])}
+function fatia(i,a0,a1){const p=a=>[50+50*Math.sin(a),50-50*Math.cos(a)],[x0,y0]=p(a0),[x1,y1]=p(a1);return `M50 50L${x0.toFixed(2)} ${y0.toFixed(2)}A50 50 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z`}
+function raiox(){
+ $("rvazio").hidden=Q.length>0;$("rcontrole").hidden=!Q.length;if(!Q.length){$("rsaida").innerHTML="";return}
+ const modo=$("rmodo").value,porAno=modo==="ano";
+ $("l-rano").hidden=!porAno;for(const x of ["rmat","rfano","rtema","rdif"])$("l-"+x).hidden=porAno;
+ if(porAno){const a=+$("rano").value,qs=Q.filter(q=>q[0]===a),ms=[...new Set(qs.filter(q=>q[1]!==RED).map(q=>q[1]))].sort(ptb);
+  const cont=l=>Object.keys(DIF).map(d=>`${l.filter(q=>q[4]===d).length} ${DIF[d].toLowerCase()}${l.filter(q=>q[4]===d).length===1?"":"s"}`).join(" · ");
+  const card=m=>{const l=qs.filter(q=>q[1]===m).sort((x,y)=>x[2]-y[2]);return `<div class="card"><h3>${esc(m)}</h3><p class="muted">${cont(l)}</p><ul class="qs">${l.map(q=>`<li><b>Q${q[2]}</b><span>${esc(q[3])}</span>${pdif(q[4])}</li>`).join("")}</ul></div>`};
+  const red=qs.filter(q=>q[1]===RED);
+  $("rsaida").innerHTML=`<div class="rgrid">${ms.map(card).join("")}${red.length?`<div class="card"><h3>Redação</h3><ul class="qs">${red.map(q=>`<li><span>${esc(q[3])}</span></li>`).join("")}</ul></div>`:""}</div>`;return}
+ const m=$("rmat").value,base=Q.filter(q=>q[1]===m),fa=$("rfano").value,fd=$("rdif").value;
+ const sel=base.filter(q=>(!fa||q[0]===+fa)&&(!fd||q[4]===fd));
+ const temas=[...new Set(sel.map(q=>q[3]))].sort(ptb),ant=$("rtema").value;
+ $("rtema").innerHTML=opts([["","Todos os temas"],...temas.map(t=>[t,t])]);if(temas.includes(ant))$("rtema").value=ant;
+ const ft=$("rtema").value,lista=sel.filter(q=>!ft||q[3]===ft).sort((x,y)=>y[0]-x[0]||x[2]-y[2]);
+ const cnt=new Map();for(const q of sel)cnt.set(q[3],(cnt.get(q[3])||0)+1);
+ let fs=[...cnt].sort((x,y)=>y[1]-x[1]||ptb(x[0],y[0]));
+ if(fs.length>8){const r=fs.slice(7).reduce((s,x)=>s+x[1],0);fs=[...fs.slice(0,7),["Outros",r]]}
+ const tot=sel.length;let ang=0;
+ const fat=fs.map(([t,n],i)=>{const a0=ang;ang+=n/tot*2*Math.PI;const c=t==="Outros"&&fs.length===8?8:i;
+  return {t,n,c,svg:n===tot?`<circle class="s${c}" cx="50" cy="50" r="50"><title>${esc(t)}: ${n}</title></circle>`:`<path class="s${c}" d="${fatia(i,a0,ang)}"><title>${esc(t)}: ${n}</title></path>`}});
+ const pie=tot?`<div class="pie"><svg viewBox="0 0 100 100" role="img" aria-label="Temas de ${esc(m)}">${fat.map(x=>x.svg).join("")}</svg><div class="leg">${fat.map(x=>`<button type="button" data-t="${esc(x.t)}" aria-pressed="${x.t===ft}"><i class="sw${x.c}"></i>${esc(x.t)}<em>${x.n} (${Math.round(x.n/tot*100)}%)</em></button>`).join("")}</div></div>`:`<p class="muted">Nenhuma questão com esses filtros.</p>`;
+ const pd=base.filter(q=>(!fa||q[0]===+fa)&&(!ft||q[3]===ft)),nd=k=>pd.filter(q=>q[4]===k).length,T=pd.length;
+ let x=0;const bar=T?`<svg class="dbar" viewBox="0 0 100 1" preserveAspectRatio="none" role="img" aria-label="Dificuldade">${[["facil","f"],["medio","m"],["dificil","d"]].map(([k,c])=>{const w=nd(k)/T*100,r=`<rect class="${c}" x="${x}" y="0" width="${w}" height="1"/>`;x+=w;return r}).join("")}</svg><p class="muted">${Object.keys(DIF).map(k=>`${DIF[k]}: ${nd(k)}`).join(" · ")} (de ${T}, sem o filtro de dificuldade)</p>`:"";
+ $("rsaida").innerHTML=`<div class="rgrid"><div class="card"><h3>Temas mais recorrentes em ${esc(m)}</h3><p class="muted">${tot} de ${base.length} questões · clique num tema para filtrar</p>${pie}</div><div class="card"><h3>Dificuldade</h3>${bar||'<p class="muted">Sem dados.</p>'}</div></div>
+ <div class="card rtab"><h3>Questões (${lista.length})</h3>${"<div class=\"scroll\"><table>"+tabela(["Ano","Nº","Tema","Dificuldade"],lista.map(q=>[q[0],q[2],esc(q[3]),pdif(q[4])]),"Nenhuma questão com esses filtros.")+"</table></div>"}</div>`}
+$("rsaida").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b||b.dataset.t==="Outros")return;$("rtema").value=$("rtema").value===b.dataset.t?"":b.dataset.t;raiox()});
+$("rmodo").onchange=$("rano").onchange=$("rtema").onchange=raiox;
+$("rmat").onchange=$("rfano").onchange=$("rdif").onchange=()=>{$("rtema").value="";raiox()};
+addEventListener("hashchange",aba);tudo();pesos();raioxInit();raiox();aba();atualizar();
 </script>

@@ -5,14 +5,24 @@ def num(s): return float(s.replace(",",".")) if s else None
 rows=[]
 for n,r in enumerate(csv.DictReader(open("dados.csv",encoding="utf-8-sig"),delimiter=";"),2):
     try:
-        assert r["curso"] in courses and r["vaga"] in ("nr","rp","ni","pcd","tot")
+        assert r["curso"] in courses and r["vaga"] in ("nr","rp","ni","pcd","res","tot")
         c=r["corte"].strip()
         c="-" if c=="-" else num(c)
         q=[int(r[k]) if r[k].strip() else None for k in ("vagas","chamados")]
         rows.append([int(r["ano"]),r["curso"],r["vaga"],c,*q,r["rodou_ate"].strip() or None])
     except Exception:
         raise SystemExit(f"Erro na linha {n} do dados.csv: {dict(r)}")
-data=json.dumps({"courses":courses,"rows":rows},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
+quest=[]
+if os.path.exists("questoes.csv"):
+    for n,r in enumerate(csv.DictReader(open("questoes.csv",encoding="utf-8-sig"),delimiter=";"),2):
+        try:
+            d=r["dificuldade"].strip()
+            assert r["materia"].strip() and r["tema"].strip() and d in ("facil","medio","dificil","")
+            assert (d=="")==(r["materia"].strip()=="Redação"), "só a Redação fica sem dificuldade"
+            quest.append([int(r["ano"]),r["materia"].strip(),int(r["numero"]),r["tema"].strip(),d])
+        except Exception as e:
+            raise SystemExit(f"Erro na linha {n} do questoes.csv: {dict(r)} {e}")
+data=json.dumps({"courses":courses,"rows":rows,"questoes":quest},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
 WRAP='<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>\n%s\n</body></html>\n'
 os.makedirs("public",exist_ok=True)
 site=open("template.html",encoding="utf-8").read().replace("/*DATA*/null",data)
@@ -20,4 +30,4 @@ open("public/index.html","w",encoding="utf-8").write(WRAP%site)
 nomes=json.dumps(list(courses),ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
 adm=open("admin.template.html",encoding="utf-8").read().replace("/*DATA*/null",nomes)
 open("public/admin.html","w",encoding="utf-8").write(WRAP%adm)
-print(len(courses),"cursos,",len(rows),"linhas de dados -> public/index.html e public/admin.html")
+print(len(courses),"cursos,",len(rows),"linhas de dados,",len(quest),"questões -> public/index.html e public/admin.html")

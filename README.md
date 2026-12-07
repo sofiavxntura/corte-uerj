@@ -4,7 +4,8 @@ Site independente (não oficial) com simulador de nota e histórico de cortes do
 
 ## Estrutura
 
-- `dados.csv`: dados do histórico (`ano;curso;vaga;corte;vagas;chamados;rodou_ate`). Vagas: `nr`, `rp`, `ni`, `pcd` (por cota) e `tot` (curso todo: vagas totais e até onde a lista rodou; corte fica vazio). Corte `-` = NC (não consta); vazio = sem dado.
+- `dados.csv`: dados do histórico (`ano;curso;vaga;corte;vagas;chamados;rodou_ate`). Vagas: `nr`, `rp`, `ni`, `pcd` (por cota) `res` (vagas ocupadas pela reserva, qualquer cota) e `tot` (curso todo: vagas totais, chamados no total e até onde a lista rodou). `res` e `tot` não têm corte. Corte `-` = NC (não consta); vazio = sem dado.
+- `questoes.csv`: questões das provas para a aba Raio-x (`ano;materia;numero;tema;dificuldade`). Dificuldade: `facil`, `medio` ou `dificil`; a Redação (`materia` = Redação, `numero` 1, `tema` = tema da redação) fica sem dificuldade. Depois de editar, rode `python build.py`.
 - `cursos.json`: cursos e disciplinas específicas (peso 2 e peso 1).
 - `template.html` / `admin.template.html`: modelos das páginas.
 - `build.py`: gera `public/index.html` e `public/admin.html`.
