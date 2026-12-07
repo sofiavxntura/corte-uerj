@@ -4,7 +4,7 @@ Site independente (não oficial) com simulador de nota e histórico de cortes do
 
 ## Estrutura
 
-- `dados.csv`: dados do histórico (`ano;curso;vaga;corte;vagas;chamados;rodou_ate`). Vagas: `nr`, `rp`, `ni`, `pcd`. Corte `-` = NC (não consta); vazio = sem dado.
+- `dados.csv`: dados do histórico (`ano;curso;vaga;corte;vagas;chamados;rodou_ate`). Vagas: `nr`, `rp`, `ni`, `pcd` (por cota) e `tot` (curso todo: vagas totais e até onde a lista rodou; corte fica vazio). Corte `-` = NC (não consta); vazio = sem dado.
 - `cursos.json`: cursos e disciplinas específicas (peso 2 e peso 1).
 - `template.html` / `admin.template.html`: modelos das páginas.
 - `build.py`: gera `public/index.html` e `public/admin.html`.

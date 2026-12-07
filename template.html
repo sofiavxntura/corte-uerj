@@ -151,7 +151,7 @@ function historico(){
  for(const e of $("graf").querySelectorAll("[data-base]"))e.style.bottom=e.dataset.base+"%";
  $("legenda").textContent="Escala de 0 a 100. De 2021 a 2023 o vestibular teve outro formato, por isso o padrão compara com 2019 e 2020."+(mesma?` A linha tracejada é a sua nota simulada (${f(nota)}).`:"")+" Em vermelho, o corte mais alto. *2019 usa a última reclassificação.";
  const nd=x=>x==null?"sem dado":esc(x);
- $("det").innerHTML=tabela(["Ano","Corte","Vagas","Chamados","A lista rodou até"],[...anos].reverse().map(y=>{const r=get(y,c,v);return [rotulo(y),cs(r,maximo(c,v)),nd(r?.[4]),nd(r?.[5]),nd(r?.[6])]}));
+ $("det").innerHTML=tabela(["Ano","Corte","Vagas da cota","Chamados da cota","Vagas totais do curso","A lista rodou até (curso todo)"],[...anos].reverse().map(y=>{const r=get(y,c,v),t=get(y,c,"tot");return [rotulo(y),cs(r,maximo(c,v)),nd(r?.[4]),nd(r?.[5]),nd(t?.[4]),nd(t?.[6])]}));
  const q=norm($("busca").value);
  $("geral").innerHTML=tabela(["Curso",...anos],nomes.filter(x=>norm(x).includes(q)).map(x=>[esc(x),...anos.map(y=>{const r=get(y,x,v);return tem(r)?f(r[3]):r?.[3]==="-"?"NC":"–"})]));
 }
@@ -169,7 +169,7 @@ $("pbusca").oninput=pesos;
 
 function lerCsv(txt){const rows=[];
  for(const l of txt.replace(/^\uFEFF/,"").split(/\r?\n/).slice(1)){if(!l.trim())continue;const [a,c,v,co="",vg="",ch="",ro=""]=l.split(";");
-  if(!/^20\d\d$/.test(a)||!Object.hasOwn(DATA.courses,c)||!Object.hasOwn(V,v))continue;
+  if(!/^20\d\d$/.test(a)||!Object.hasOwn(DATA.courses,c)||(v!=="tot"&&!Object.hasOwn(V,v)))continue;
   rows.push([+a,c,v,co===""?null:co==="-"?"-":Number(co.replace(",",".")),vg===""?null:+vg,ch===""?null:+ch,ro||null])}
  return rows}
 // busca os dados salvos no admin; se falhar, fica com os dados do build

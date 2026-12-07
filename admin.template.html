@@ -37,7 +37,10 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{fon
 <label>Curso<select id="curso"></select></label>
 </div>
 <datalist id="anos"></datalist>
-<div class="scroll"><table><thead><tr><th>Vaga</th><th>Corte</th><th>Vagas</th><th>Chamados</th><th>A lista rodou até</th></tr></thead><tbody id="linhas"></tbody></table></div>
+<h3>Curso todo</h3>
+<div class="row"><label>Vagas totais<input id="tvagas" inputmode="numeric"></label><label>A lista rodou até<select id="trodou"></select></label></div>
+<h3>Por tipo de vaga</h3>
+<div class="scroll"><table><thead><tr><th>Vaga</th><th>Corte</th><th>Vagas da cota</th><th>Chamados</th></tr></thead><tbody id="linhas"></tbody></table></div>
 <p class="muted">Corte: número com vírgula (ex.: 62,50) ou - quando não consta. Campos em branco ficam vazios. O ano pode ser novo.</p>
 <div class="acoes"><button id="salvar">Salvar</button></div>
 </form>
@@ -54,6 +57,7 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{fon
 const CURSOS=/*DATA*/null;
 const VAGAS=[["nr","Não reservadas"],["rp","Rede pública"],["ni","Negros, indígenas e quilombolas"],["pcd","PcD e filhos de policiais e bombeiros"]];
 const RODOU=["","1ª classificação",...Array.from({length:10},(_,i)=>(i+1)+"ª reclassificação"),"Reclassificação especial","Última reclassificação"];
+const TOT="tot";
 const CAB="ano;curso;vaga;corte;vagas;chamados;rodou_ate";
 const $=id=>document.getElementById(id);
 let linhas=new Map(),ordem=[...CURSOS];
@@ -63,13 +67,16 @@ function lerCsv(txt){linhas=new Map();const vistos=[];
  for(const l of txt.replace(/^﻿/,"").split(/\r?\n/).slice(1)){if(!l.trim())continue;const [a,c,v,co="",vg="",ch="",ro=""]=l.split(";");
   linhas.set(a+"|"+c+"|"+v,{ano:a,curso:c,vaga:v,corte:co,vagas:vg,chamados:ch,rodou:ro});if(!vistos.includes(c))vistos.push(c)}
  ordem=[...vistos.filter(c=>CURSOS.includes(c)),...CURSOS.filter(c=>!vistos.includes(c))]}
-function gerarCsv(){const v=VAGAS.map(x=>x[0]);
+function gerarCsv(){const v=[...VAGAS.map(x=>x[0]),TOT];
  const l=[...linhas.values()].sort((p,q)=>p.ano-q.ano||ordem.indexOf(p.curso)-ordem.indexOf(q.curso)||v.indexOf(p.vaga)-v.indexOf(q.vaga));
  return [CAB,...l.map(r=>[r.ano,r.curso,r.vaga,r.corte,r.vagas,r.chamados,r.rodou].join(";"))].join("\n")+"\n"}
 function anos(){return [...new Set([...linhas.values()].map(r=>r.ano))].sort()}
 function mostrar(){const a=$("ano").value,c=$("curso").value;
  $("linhas").innerHTML=VAGAS.map(([k,nome])=>{const r=linhas.get(a+"|"+c+"|"+k)||{corte:"",vagas:"",chamados:"",rodou:""};
-  return `<tr><td>${esc(nome)}</td><td><input data-k="${k}" data-f="corte" value="${esc(r.corte)}" inputmode="decimal" aria-label="Corte, ${esc(nome)}"></td><td><input data-k="${k}" data-f="vagas" value="${esc(r.vagas)}" inputmode="numeric" aria-label="Vagas, ${esc(nome)}"></td><td><input data-k="${k}" data-f="chamados" value="${esc(r.chamados)}" inputmode="numeric" aria-label="Chamados, ${esc(nome)}"></td><td><select data-k="${k}" data-f="rodou" aria-label="Rodou até, ${esc(nome)}">${[...new Set([...RODOU,r.rodou])].map(o=>`<option value="${esc(o)}"${o===r.rodou?" selected":""}>${o||"Não informar"}</option>`).join("")}</select></td></tr>`}).join("")}
+  return `<tr><td>${esc(nome)}</td><td><input data-k="${k}" data-f="corte" value="${esc(r.corte)}" inputmode="decimal" aria-label="Corte, ${esc(nome)}"></td><td><input data-k="${k}" data-f="vagas" value="${esc(r.vagas)}" inputmode="numeric" aria-label="Vagas, ${esc(nome)}"></td><td><input data-k="${k}" data-f="chamados" value="${esc(r.chamados)}" inputmode="numeric" aria-label="Chamados, ${esc(nome)}"></td></tr>`}).join("")
+ const T=linhas.get(a+"|"+c+"|tot")||{vagas:"",rodou:""};
+ $("tvagas").value=T.vagas;
+ $("trodou").innerHTML=[...new Set([...RODOU,T.rodou])].map(o=>`<option value="${esc(o)}"${o===T.rodou?" selected":""}>${o||"Não informar"}</option>`).join("")}
 function carregar(){return fetch("/api/dados",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;const o=r.headers.get("X-Origem");return r.text().then(t=>({t,o}))}).then(({t,o})=>{
   lerCsv(t);$("csv").value=gerarCsv();$("anos").innerHTML=anos().map(a=>`<option value="${a}">`).join("");
   if(!$("ano").value)$("ano").value=anos().pop()||new Date().getFullYear();mostrar();
@@ -86,7 +93,8 @@ $("form").onsubmit=e=>{e.preventDefault();const a=$("ano").value.trim(),c=$("cur
  const novo=new Map(linhas);
  for(const [k] of VAGAS){const g=f=>document.querySelector(`[data-k="${k}"][data-f="${f}"]`).value.trim();
   const corte=g("corte")===""?"-":g("corte")==="-"?"-":g("corte");
-  novo.set(a+"|"+c+"|"+k,{ano:a,curso:c,vaga:k,corte,vagas:g("vagas"),chamados:g("chamados"),rodou:g("rodou")})}
+  novo.set(a+"|"+c+"|"+k,{ano:a,curso:c,vaga:k,corte,vagas:g("vagas"),chamados:g("chamados"),rodou:""})}
+ novo.set(a+"|"+c+"|tot",{ano:a,curso:c,vaga:"tot",corte:"",vagas:$("tvagas").value.trim(),chamados:"",rodou:$("trodou").value})
  const antes=linhas;linhas=novo;const t=gerarCsv();linhas=antes;enviar(t)};
 $("salvar-csv").onclick=()=>enviar($("csv").value);
 $("copiar").onclick=()=>{$("csv").select();navigator.clipboard?.writeText($("csv").value).then(()=>aviso("CSV copiado.","ok"),()=>aviso("Copie o texto selecionado (Ctrl+C).","atencao"))};

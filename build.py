@@ -5,7 +5,7 @@ def num(s): return float(s.replace(",",".")) if s else None
 rows=[]
 for n,r in enumerate(csv.DictReader(open("dados.csv",encoding="utf-8-sig"),delimiter=";"),2):
     try:
-        assert r["curso"] in courses and r["vaga"] in ("nr","rp","ni","pcd")
+        assert r["curso"] in courses and r["vaga"] in ("nr","rp","ni","pcd","tot")
         c=r["corte"].strip()
         c="-" if c=="-" else num(c)
         q=[int(r[k]) if r[k].strip() else None for k in ("vagas","chamados")]

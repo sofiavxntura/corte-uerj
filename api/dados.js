@@ -7,7 +7,7 @@ const CURSOS = require("../cursos.json");
 
 const ARQUIVO = "dados.csv";
 const CABECALHO = "ano;curso;vaga;corte;vagas;chamados;rodou_ate";
-const VAGAS = ["nr", "rp", "ni", "pcd"];
+const VAGAS = ["nr", "rp", "ni", "pcd", "tot"];
 const LIMITE_BYTES = 1500000;
 const BACKUPS_GUARDADOS = 50;
 
@@ -22,7 +22,7 @@ function validar(bruto) {
     const [ano, curso, vaga, corte, vagas, chamados, rodou] = c;
     if (!/^20\d\d$/.test(ano)) return { erro: `Linha ${n}: ano inválido (${ano})` };
     if (!Object.hasOwn(CURSOS, curso)) return { erro: `Linha ${n}: curso não existe no cursos.json (${curso})` };
-    if (!VAGAS.includes(vaga)) return { erro: `Linha ${n}: vaga deve ser nr, rp, ni ou pcd` };
+    if (!VAGAS.includes(vaga)) return { erro: `Linha ${n}: vaga deve ser nr, rp, ni, pcd ou tot (curso todo)` };
     if (corte !== "" && corte !== "-") {
       const v = Number(corte.replace(",", "."));
       if (!/^\d{1,3}(,\d{1,2})?$/.test(corte) || v > 100) return { erro: `Linha ${n}: corte deve ser de 0 a 100 com vírgula, ou -` };
