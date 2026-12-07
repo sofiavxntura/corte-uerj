@@ -209,6 +209,7 @@ let Q=DATA.questoes||[],PV=DATA.provas||[];const RED="Redação",DIF={facil:"Fá
 const det=q=>[["Enunciado",q[5]],["Gabarito",q[6]]].filter(x=>x[1]).map(([t,x])=>`<details class="enun"><summary>${t}</summary><div class="txt">${esc(x)}</div></details>`).join("");
 const seguro=u=>/^https?:\/\/[^\s"<>]+$/.test(u);
 const linkProva=(a,m)=>{const p=PV.find(x=>x[0]===a&&x[1]===m);return p&&seguro(p[2])?`<p class="prova">Para consulta da prova de ${esc(m)}${a?" de "+a:""} na íntegra e com imagens, <a href="${esc(p[2])}" target="_blank" rel="noopener noreferrer">clique aqui</a>.</p>`:""};
+const tl=q=>q[3].split("|").map(x=>x.trim()).filter(Boolean),ptemas=q=>tl(q).map(esc).join(" · ");
 const pdif=d=>d?`<span class="pill ${DCL[d]}">${DIF[d]}</span>`:"";
 const ptb=(a,b)=>a.localeCompare(b,"pt");
 function raioxInit(){
@@ -224,25 +225,25 @@ function raiox(){
  $("l-rano").hidden=!porAno;for(const x of ["rmat","rfano","rtema","rdif"])$("l-"+x).hidden=porAno;
  if(porAno){const a=+$("rano").value,qs=Q.filter(q=>q[0]===a),ms=(DATA.materias||[]).filter(m=>m!==RED&&(qs.some(q=>q[1]===m)||PV.some(p=>p[0]===a&&p[1]===m)));
   const PL={facil:["fácil","fáceis"],medio:["médio","médios"],dificil:["difícil","difíceis"]},cont=l=>Object.keys(DIF).map(d=>{const n=l.filter(q=>q[4]===d).length;return `${n} ${PL[d][n===1?0:1]}`}).join(" · ");
-  const card=m=>{const l=qs.filter(q=>q[1]===m).sort((x,y)=>x[2]-y[2]);return `<div class="card"><h3>${esc(m)}</h3>${linkProva(a,m)}${l.length?`<p class="muted">${cont(l)}</p>`:""}<ul class="qs">${l.map(q=>`<li><div class="qh"><b>Q${q[2]}</b><span>${esc(q[3])}</span>${pdif(q[4])}</div>${det(q)}</li>`).join("")}</ul></div>`};
+  const card=m=>{const l=qs.filter(q=>q[1]===m).sort((x,y)=>x[2]-y[2]);return `<div class="card"><h3>${esc(m)}</h3>${linkProva(a,m)}${l.length?`<p class="muted">${cont(l)}</p>`:""}<ul class="qs">${l.map(q=>`<li><div class="qh"><b>Q${q[2]}</b><span>${ptemas(q)}</span>${pdif(q[4])}</div>${det(q)}</li>`).join("")}</ul></div>`};
   const red=qs.filter(q=>q[1]===RED);
   $("rsaida").innerHTML=`<div class="rgrid">${ms.map(card).join("")}${red.length||PV.some(p=>p[0]===a&&p[1]===RED)?`<div class="card"><h3>Redação</h3>${linkProva(a,RED)}<ul class="qs">${red.map(q=>`<li><div class="qh"><span>${esc(q[3])}</span></div>${det(q)}</li>`).join("")}</ul></div>`:""}</div>`;return}
  const m=$("rmat").value,base=Q.filter(q=>q[1]===m),fa=$("rfano").value,fd=$("rdif").value;
  const sel=base.filter(q=>(!fa||q[0]===+fa)&&(!fd||q[4]===fd));
- const temas=[...new Set(sel.map(q=>q[3]))].sort(ptb),ant=$("rtema").value;
+ const temas=[...new Set(sel.flatMap(tl))].sort(ptb),ant=$("rtema").value;
  $("rtema").innerHTML=opts([["","Todos os temas"],...temas.map(t=>[t,t])]);if(temas.includes(ant))$("rtema").value=ant;
- const ft=$("rtema").value,lista=sel.filter(q=>!ft||q[3]===ft).sort((x,y)=>y[0]-x[0]||x[2]-y[2]);
- const cnt=new Map();for(const q of sel)cnt.set(q[3],(cnt.get(q[3])||0)+1);
- let fs=[...cnt].sort((x,y)=>y[1]-x[1]||ptb(x[0],y[0]));
- if(fs.length>8){const r=fs.slice(7).reduce((s,x)=>s+x[1],0);fs=[...fs.slice(0,7),["Outros",r]]}
- const tot=sel.length;let ang=0;
- const fat=fs.map(([t,n],i)=>{const a0=ang;ang+=n/tot*2*Math.PI;const c=t==="Outros"&&fs.length===8?8:i;
-  return {t,n,c,svg:n===tot?`<circle class="s${c}" cx="50" cy="50" r="50"><title>${esc(t)}: ${n}</title></circle>`:`<path class="s${c}" d="${fatia(i,a0,ang)}"><title>${esc(t)}: ${n}</title></path>`}});
- const pie=tot?`<div class="pie"><svg viewBox="0 0 100 100" role="img" aria-label="Temas de ${esc(m)}">${fat.map(x=>x.svg).join("")}</svg><div class="leg">${fat.map(x=>`<button type="button" data-t="${esc(x.t)}" aria-pressed="${x.t===ft}"><i class="sw${x.c}"></i>${esc(x.t)}<em>${x.n} (${Math.round(x.n/tot*100)}%)</em></button>`).join("")}</div></div>`:`<p class="muted">Nenhuma questão com esses filtros.</p>`;
- const pd=base.filter(q=>(!fa||q[0]===+fa)&&(!ft||q[3]===ft)),nd=k=>pd.filter(q=>q[4]===k).length,T=pd.length;
+ const ft=$("rtema").value,lista=sel.filter(q=>!ft||tl(q).includes(ft)).sort((x,y)=>y[0]-x[0]||x[2]-y[2]);
+ const cnt=new Map();for(const q of sel){const l=tl(q);for(const t of l){const o=cnt.get(t)||[0,0];cnt.set(t,[o[0]+1,o[1]+1/l.length])}}
+ let fs=[...cnt].map(([t,[n,w]])=>[t,n,w]).sort((x,y)=>y[2]-x[2]||ptb(x[0],y[0]));
+ if(fs.length>8){const r=fs.slice(7);fs=[...fs.slice(0,7),["Outros",r.reduce((s,x)=>s+x[1],0),r.reduce((s,x)=>s+x[2],0)]]}
+ const tot=sel.length,soma=tot,multi=sel.some(q=>tl(q).length>1);let ang=0;
+ const fat=fs.map(([t,n,w],i)=>{const a0=ang;ang+=w/soma*2*Math.PI;const c=t==="Outros"&&fs.length===8?8:i;
+  return {t,n,w,c,svg:Math.abs(w-soma)<1e-9?`<circle class="s${c}" cx="50" cy="50" r="50"><title>${esc(t)}: ${n}</title></circle>`:`<path class="s${c}" d="${fatia(i,a0,ang)}"><title>${esc(t)}: ${n}</title></path>`}});
+ const pie=tot?`<div class="pie"><svg viewBox="0 0 100 100" role="img" aria-label="Temas de ${esc(m)}">${fat.map(x=>x.svg).join("")}</svg><div class="leg">${fat.map(x=>`<button type="button" data-t="${esc(x.t)}" aria-pressed="${x.t===ft}"><i class="sw${x.c}"></i>${esc(x.t)}<em>${x.n} ${x.n===1?"questão":"questões"} (${Math.round(x.w/tot*100)}%)</em></button>`).join("")}</div></div>`:`<p class="muted">Nenhuma questão com esses filtros.</p>`;
+ const pd=base.filter(q=>(!fa||q[0]===+fa)&&(!ft||tl(q).includes(ft))),nd=k=>pd.filter(q=>q[4]===k).length,T=pd.length;
  let x=0;const bar=T?`<svg class="dbar" viewBox="0 0 100 1" preserveAspectRatio="none" role="img" aria-label="Dificuldade">${[["facil","f"],["medio","m"],["dificil","d"]].map(([k,c])=>{const w=nd(k)/T*100,r=`<rect class="${c}" x="${x}" y="0" width="${w}" height="1"/>`;x+=w;return r}).join("")}</svg><p class="muted">${Object.keys(DIF).map(k=>`${DIF[k]}: ${nd(k)}`).join(" · ")} (de ${T}, sem o filtro de dificuldade)</p>`:"";
- $("rsaida").innerHTML=`<div class="rgrid"><div class="card"><h3>Temas mais recorrentes em ${esc(m)}</h3><p class="muted">${tot} de ${base.length} questões · clique num tema para filtrar</p>${pie}</div><div class="card"><h3>Dificuldade</h3>${bar||'<p class="muted">Sem dados.</p>'}</div></div>
- ${(fa?[+fa]:[...new Set(base.map(q=>q[0]))].sort((x,y)=>y-x)).map(y=>linkProva(y,m)).join("")?`<div class="card rtab"><h3>Prova na íntegra</h3>${(fa?[+fa]:[...new Set(base.map(q=>q[0]))].sort((x,y)=>y-x)).map(y=>linkProva(y,m)).join("")}</div>`:""}<div class="card rtab"><h3>Questões (${lista.length})</h3>${lista.length?`<ul class="qs">${lista.map(q=>`<li><div class="qh"><b>${q[0]} · Q${q[2]}</b><span>${esc(q[3])}</span>${pdif(q[4])}</div>${det(q)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma questão com esses filtros.</p>'}</div>`}
+ $("rsaida").innerHTML=`<div class="rgrid"><div class="card"><h3>Temas mais recorrentes em ${esc(m)}</h3><p class="muted">${tot} de ${base.length} questões · clique num tema para filtrar${multi?". Uma questão com mais de um tema divide seu peso igualmente entre eles no gráfico e na porcentagem (a soma fecha em 100%); a contagem mostra todas as questões que têm o tema":""}</p>${pie}</div><div class="card"><h3>Dificuldade</h3>${bar||'<p class="muted">Sem dados.</p>'}</div></div>
+ ${(fa?[+fa]:[...new Set(base.map(q=>q[0]))].sort((x,y)=>y-x)).map(y=>linkProva(y,m)).join("")?`<div class="card rtab"><h3>Prova na íntegra</h3>${(fa?[+fa]:[...new Set(base.map(q=>q[0]))].sort((x,y)=>y-x)).map(y=>linkProva(y,m)).join("")}</div>`:""}<div class="card rtab"><h3>Questões (${lista.length})</h3>${lista.length?`<ul class="qs">${lista.map(q=>`<li><div class="qh"><b>${q[0]} · Q${q[2]}</b><span>${ptemas(q)}</span>${pdif(q[4])}</div>${det(q)}</li>`).join("")}</ul>`:'<p class="muted">Nenhuma questão com esses filtros.</p>'}</div>`}
 $("rsaida").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b||b.dataset.t==="Outros")return;$("rtema").value=$("rtema").value===b.dataset.t?"":b.dataset.t;raiox()});
 $("rmodo").onchange=$("rano").onchange=$("rtema").onchange=raiox;
 $("rmat").onchange=$("rfano").onchange=$("rdif").onchange=()=>{$("rtema").value="";raiox()};

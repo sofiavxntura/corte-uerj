@@ -19,7 +19,7 @@ if os.path.exists("questoes.csv"):
         try:
             d=r["dificuldade"].strip();m=r["materia"].strip()
             assert m in MATERIAS, "matéria fora da lista de materias.json"
-            assert r["tema"].strip() and d in ("facil","medio","dificil","")
+            assert r["tema"].strip() and all(x.strip() and len(x.strip())<=80 for x in r["tema"].split("|")) and d in ("facil","medio","dificil","")
             assert (d=="")==(m=="Redação"), "só a Redação fica sem dificuldade"
             quest.append([int(r["ano"]),m,int(r["numero"]),r["tema"].strip(),d,(r.get("enunciado") or "").strip(),(r.get("gabarito") or "").strip()])
         except Exception as e:

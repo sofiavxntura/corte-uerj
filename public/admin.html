@@ -18,7 +18,7 @@ label{display:block;font-weight:600;font-size:.85rem;min-width:0}
 input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:500;color:var(--fg);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:10px 12px}
 td input,td select{margin:0}td input{min-width:5.5rem}td:last-child{min-width:13rem}
 .tq{min-width:0}.tq td:last-child{min-width:7.5rem}.tq td input{min-width:0}
-.qd{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}.qd summary{cursor:pointer;font-weight:600}.qd label{margin-top:10px}.qd textarea{min-height:7rem;font:inherit;font-weight:400;white-space:pre-wrap}
+.qd{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}.qd summary{cursor:pointer;font-weight:600}.qd label{margin-top:10px}.temas{display:grid;gap:0;min-width:0}.temas button{margin-top:8px;justify-self:start}.qd textarea{min-height:7rem;font:inherit;font-weight:400;white-space:pre-wrap}
 textarea{min-height:16rem;font:12px/1.5 ui-monospace,monospace;white-space:pre}
 button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:12px;padding:11px 18px;background:var(--accent);color:var(--on)}
 button.sec{background:var(--soft);color:var(--fg)}button:disabled{opacity:.5;cursor:default}
@@ -60,7 +60,7 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{fon
 <div class="qd" id="qlinkbox"><label>Link da prova na íntegra (do ano e da matéria escolhidos acima)<input id="qlink" type="url" placeholder="https://..." autocomplete="off"></label>
 <p class="muted">Aparece no site como: "Para consulta da prova de [matéria] na íntegra e com imagens, clique aqui". Deixe em branco para remover. Tem botão próprio, separado das questões.</p>
 <div class="acoes"><button id="salvarl" type="button">Salvar link da prova</button></div></div>
-<p class="muted">Deixe o tema em branco para remover a questão. Os temas sugeridos são só da matéria escolhida: use sempre a mesma grafia, senão o gráfico separa em fatias diferentes. Trocar de ano ou matéria sem salvar descarta o que você digitou.</p>
+<p class="muted">Deixe o tema em branco para remover a questão. Para mais de um tema (ex.: Geometria e Teorema de Tales), clique em "+ outro tema": a questão conta em cada um deles. Os temas sugeridos são só da matéria escolhida: use sempre a mesma grafia, senão o gráfico separa em fatias diferentes. Trocar de ano ou matéria sem salvar descarta o que você digitou.</p>
 <div class="acoes"><button id="salvarq">Salvar questões</button></div>
 </form>
 
@@ -143,8 +143,8 @@ function mostrarQ(){const a=$("qano").value,m=$("qmat").value;$("qlink").value=p
   $("qbloco").innerHTML=`<label>Tema da redação<input data-f="tema" value="${esc(R.tema)}" autocomplete="off"></label><label>Enunciado (proposta e textos de apoio)<textarea data-f="enun" spellcheck="false">${esc(R.enun)}</textarea></label>`;return}
  const mx=Math.max(10,...[...quest.values()].filter(r=>r.ano===a&&r.materia===m).map(r=>r.numero));
  $("qbloco").innerHTML=Array.from({length:mx},(_,i)=>{const n=i+1,r=quest.get(a+"|"+m+"|"+n)||{tema:"",dif:"",enun:"",gab:""};
-  return `<details class="qd"${r.tema?"":""}><summary>Q${n} · <span>${esc(r.tema||"vazia")}</span></summary>
-<div class="row"><label>Tema<input data-q="${n}" data-f="tema" value="${esc(r.tema)}" list="qtemas" autocomplete="off"></label><label>Dificuldade<select data-q="${n}" data-f="dif">${DIFS.map(([v,x])=>`<option value="${v}"${v===r.dif?" selected":""}>${x}</option>`).join("")}</select></label></div>
+  return `<details class="qd"${r.tema?"":""}><summary>Q${n} · <span>${esc(r.tema.split("|").join(" · ")||"vazia")}</span></summary>
+<div class="row"><div class="temas">${(r.tema?r.tema.split("|"):[""]).map(t=>`<label>Tema<input data-q="${n}" data-f="tema" value="${esc(t)}" list="qtemas" autocomplete="off"></label>`).join("")}<button type="button" class="sec mais" data-q="${n}">+ outro tema</button></div><label>Dificuldade<select data-q="${n}" data-f="dif">${DIFS.map(([v,x])=>`<option value="${v}"${v===r.dif?" selected":""}>${x}</option>`).join("")}</select></label></div>
 <label>Enunciado<textarea data-q="${n}" data-f="enun" spellcheck="false">${esc(r.enun)}</textarea></label>
 <label>Gabarito<textarea data-q="${n}" data-f="gab" spellcheck="false">${esc(r.gab)}</textarea></label></details>`}).join("")}
 function carregarQ(){return fetch("/api/dados?arq=questoes",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{lerCsvQ(t);$("csvq").value=gerarCsvQ();
@@ -153,7 +153,8 @@ function carregarQ(){return fetch("/api/dados?arq=questoes",{cache:"no-store"}).
   if(!$("qano").value)$("qano").value=[...quest.values()].map(r=>r.ano).sort().pop()||new Date().getFullYear();
   if(!$("qmat").dataset.ok){$("qmat").value=[...quest.values()].find(r=>r.materia!==RED)?.materia||"Matemática";$("qmat").dataset.ok=1}
   mostrarQ()}).catch(()=>{})}
-$("qbloco").addEventListener("input",e=>{if(e.target.dataset.f==="tema"&&e.target.dataset.q)e.target.closest("details").querySelector("summary span").textContent=e.target.value||"vazia"});
+$("qbloco").addEventListener("input",e=>{if(e.target.dataset.f==="tema"&&e.target.dataset.q){const d=e.target.closest("details");d.querySelector("summary span").textContent=[...d.querySelectorAll("input[data-f=tema]")].map(i=>i.value.trim()).filter(Boolean).join(" · ")||"vazia"}});
+$("qbloco").addEventListener("click",e=>{const b=e.target.closest(".mais");if(!b)return;const l=document.createElement("label");l.innerHTML=`Outro tema<input data-q="${b.dataset.q}" data-f="tema" list="qtemas" autocomplete="off">`;b.before(l);l.querySelector("input").focus()});
 function carregarP(){return fetch("/api/dados?arq=provas",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{provas=new Map();for(const [a,m,u] of csvq(t).slice(1))provas.set(a+"|"+m,u);mostrarQ()}).catch(()=>{})}
 $("salvarl").onclick=()=>{const a=$("qano").value.trim(),m=$("qmat").value,u=$("qlink").value.trim();
  if(!/^20\d\d$/.test(a)){aviso("Digite um ano com 4 dígitos, como 2025.","erro");return}
@@ -173,8 +174,8 @@ $("formq").onsubmit=e=>{e.preventDefault();const a=$("qano").value.trim(),m=$("q
  if(!/^20\d\d$/.test(a)){aviso("Digite um ano com 4 dígitos, como 2025.","erro");return}
  const novo=new Map(quest);for(const k of [...novo.keys()])if(k.startsWith(a+"|"+m+"|"))novo.delete(k);
  const lim=s=>s.replace(/\r\n?/g,"\n").trim();
- if(m===RED){const tema=lim($("qbloco").querySelector("[data-f=tema]").value);if(tema)novo.set(a+"|"+RED+"|1",{ano:a,materia:RED,numero:1,tema,dif:"",enun:lim($("qbloco").querySelector("[data-f=enun]").value),gab:""})}
- else for(const t of $("qbloco").querySelectorAll("input[data-f=tema]")){const n=+t.dataset.q,g=f=>$("qbloco").querySelector(`[data-q="${n}"][data-f=${f}]`).value,tema=lim(t.value),d=g("dif");
+ if(m===RED){const tema=lim($("qbloco").querySelector("[data-f=tema]").value).replace(/[|;]/g,",");if(tema)novo.set(a+"|"+RED+"|1",{ano:a,materia:RED,numero:1,tema,dif:"",enun:lim($("qbloco").querySelector("[data-f=enun]").value),gab:""})}
+ else for(const det of $("qbloco").querySelectorAll("details.qd")){const n=+det.querySelector("[data-q]").dataset.q,g=f=>det.querySelector(`[data-f=${f}]:not(.mais)`).value,tema=[...new Set([...det.querySelectorAll("input[data-f=tema]")].map(i=>lim(i.value).replace(/[|;]/g,",")).filter(Boolean))].join("|"),d=g("dif");
   if(!tema)continue;if(!d){aviso(`Escolha a dificuldade da questão ${n}.`,"erro");return}
   novo.set(a+"|"+m+"|"+n,{ano:a,materia:m,numero:n,tema,dif:d,enun:lim(g("enun")),gab:lim(g("gab"))})}
  const antes=quest;quest=novo;const t=gerarCsvQ();quest=antes;enviarQ(t)};

@@ -80,7 +80,8 @@ function validarQuestoes(bruto) {
     if (!/^20\d\d$/.test(ano)) return { erro: `Linha ${n}: ano inválido (${ano})` };
     if (!MATERIAS.includes(materia)) return { erro: `Linha ${n}: matéria inválida (${materia}). Use: ${MATERIAS.join(", ")}` };
     if (!/^\d{1,2}$/.test(numero) || Number(numero) < 1) return { erro: `Linha ${n}: número da questão deve ser de 1 a 99` };
-    if (tema.trim() === "" || tema.length > 80) return { erro: `Linha ${n}: tema vazio ou longo demais` };
+    const partes = tema.split("|").map((x) => x.trim());
+    if (partes.length > 5 || partes.some((x) => x === "" || x.length > 80)) return { erro: `Linha ${n}: tema vazio ou longo demais (use | para separar até 5 temas, 80 caracteres cada)` };
     if (!["facil", "medio", "dificil", ""].includes(dif)) return { erro: `Linha ${n}: dificuldade deve ser facil, medio, dificil (ou vazia na Redação)` };
     if ((dif === "") !== (materia === "Redação")) return { erro: `Linha ${n}: só a Redação fica sem dificuldade` };
     if (enun.length > 4000) return { erro: `Linha ${n}: enunciado passa de 4000 caracteres` };
@@ -88,7 +89,7 @@ function validarQuestoes(bruto) {
     const chave = `${ano}|${materia}|${numero}`;
     if (vistos.has(chave)) return { erro: `Linha ${n}: repetida (${ano}, ${materia}, ${numero})` };
     vistos.add(chave);
-    saida.push([ano, materia, numero, tema.trim(), dif, enun.trim(), gab.trim()].map(campo).join(";"));
+    saida.push([ano, materia, numero, partes.join("|"), dif, enun.trim(), gab.trim()].map(campo).join(";"));
   }
   return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
 }

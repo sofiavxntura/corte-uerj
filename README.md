@@ -5,7 +5,7 @@ Site independente (não oficial) com simulador de nota e histórico de cortes do
 ## Estrutura
 
 - `dados.csv`: dados do histórico (`ano;curso;vaga;corte;vagas;chamados;rodou_ate`). Vagas: `nr`, `rp`, `ni`, `pcd` (por cota) `res` (vagas ocupadas pela reserva, qualquer cota) e `tot` (curso todo: vagas totais, chamados no total e até onde a lista rodou). `res` e `tot` não têm corte. Corte `-` = NC (não consta); vazio = sem dado.
-- `questoes.csv`: questões das provas para a aba Raio-X (`ano;materia;numero;tema;dificuldade;enunciado;gabarito`). A matéria deve ser uma das de `materias.json`. Dificuldade: `facil`, `medio` ou `dificil`; a Redação fica sem dificuldade (o enunciado dela é a proposta). Textos com `;`, aspas ou quebra de linha ficam entre aspas. Mais fácil editar pelo `/admin`. Depois de editar o arquivo, rode `python build.py`.
+- `questoes.csv`: questões das provas para a aba Raio-X (`ano;materia;numero;tema;dificuldade;enunciado;gabarito`). A matéria deve ser uma das de `materias.json`. Vários temas na mesma questão: separe com `|` (ex.: `Geometria|Teorema de Tales`; até 5). Dificuldade: `facil`, `medio` ou `dificil`; a Redação fica sem dificuldade (o enunciado dela é a proposta). Textos com `;`, aspas ou quebra de linha ficam entre aspas. Mais fácil editar pelo `/admin`. Depois de editar o arquivo, rode `python build.py`.
 - `provas.csv`: link da prova na íntegra por ano e matéria (`ano;materia;url`). Também editável pelo `/admin`.
 - `materias.json`: lista fixa de matérias do Raio-X.
 - `cursos.json`: cursos e disciplinas específicas (peso 2 e peso 1).
