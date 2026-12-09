@@ -21,7 +21,7 @@ if os.path.exists("questoes.csv"):
             assert m in MATERIAS, "matéria fora da lista de materias.json"
             assert r["tema"].strip() and all(x.strip() and len(x.strip())<=80 for x in r["tema"].split("|")) and d in ("facil","medio","dificil","")
             assert (d=="")==(m=="Redação"), "só a Redação fica sem dificuldade"
-            quest.append([int(r["ano"]),m,int(r["numero"]),r["tema"].strip(),d,(r.get("enunciado") or "").strip(),(r.get("gabarito") or "").strip()])
+            quest.append([int(r["ano"]),m,int(r["numero"]),r["tema"].strip(),d,(r.get("enunciado") or "").strip(),(r.get("gabarito") or "").strip(),[x for x in (r.get("enunciado_img") or "").split("|") if x],[x for x in (r.get("gabarito_img") or "").split("|") if x]])
         except Exception as e:
             raise SystemExit(f"Erro na linha {n} do questoes.csv: {dict(r)} {e}")
 provas=[]
@@ -31,7 +31,12 @@ if os.path.exists("provas.csv"):
         if not (r["materia"].strip() in MATERIAS and (u or g) and all(x=="" or x.startswith(("http://","https://")) for x in (u,g))):
             raise SystemExit(f"Erro na linha {n} do provas.csv: {dict(r)}")
         provas.append([int(r["ano"]),r["materia"].strip(),u,g])
-data=json.dumps({"courses":courses,"rows":rows,"questoes":quest,"materias":MATERIAS,"provas":provas},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
+novos=[]
+if os.path.exists("novos.csv"):
+    for n,r in enumerate(csv.DictReader(open("novos.csv",encoding="utf-8-sig",newline=""),delimiter=";"),2):
+        if r["curso"].strip() not in courses: raise SystemExit(f"Erro na linha {n} do novos.csv: curso desconhecido {r['curso']}")
+        novos.append(r["curso"].strip())
+data=json.dumps({"courses":courses,"rows":rows,"questoes":quest,"materias":MATERIAS,"provas":provas,"novos":novos},ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
 WRAP='<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>\n%s\n</body></html>\n'
 os.makedirs("public",exist_ok=True)
 site=open("template.html",encoding="utf-8").read().replace("/*DATA*/null",data)

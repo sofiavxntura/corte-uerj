@@ -7,8 +7,9 @@ const CURSOS = require("../cursos.json");
 
 const ARQUIVOS = {
   dados: { arquivo: "dados.csv", cabecalho: "ano;curso;vaga;corte;vagas;chamados;rodou_ate" },
+  novos: { arquivo: "novos.csv", cabecalho: "curso" },
   provas: { arquivo: "provas.csv", cabecalho: "ano;materia;url;gabarito" },
-  questoes: { arquivo: "questoes.csv", cabecalho: "ano;materia;numero;tema;dificuldade;enunciado;gabarito" },
+  questoes: { arquivo: "questoes.csv", cabecalho: "ano;materia;numero;tema;dificuldade;enunciado;gabarito;enunciado_img;gabarito_img" },
 };
 const CABECALHO = ARQUIVOS.dados.cabecalho;
 const VAGAS = ["nr", "rp", "ni", "pcd", "res", "tot"];
@@ -44,7 +45,7 @@ function validar(bruto) {
 }
 
 const MATERIAS = require("../materias.json");
-const CAB_ANTIGO = "ano;materia;numero;tema;dificuldade";
+const CABS_ANTIGOS = ["ano;materia;numero;tema;dificuldade", "ano;materia;numero;tema;dificuldade;enunciado;gabarito"];
 
 // leitor de CSV com ; e aspas (campos com quebra de linha ficam entre aspas)
 function lerCsv(t) {
@@ -69,14 +70,14 @@ function validarQuestoes(bruto) {
   const cab = ARQUIVOS.questoes.cabecalho;
   const linhas = lerCsv(bruto);
   const j = (x) => x.join(";");
-  if (!linhas.length || (j(linhas[0]) !== cab && j(linhas[0]) !== CAB_ANTIGO)) return { erro: `A primeira linha deve ser: ${cab}` };
+  if (!linhas.length || (j(linhas[0]) !== cab && !CABS_ANTIGOS.includes(j(linhas[0])))) return { erro: `A primeira linha deve ser: ${cab}` };
   const vistos = new Set();
   const saida = [cab];
   for (let i = 1; i < linhas.length; i++) {
     const n = i + 1;
     const c = linhas[i];
-    if (c.length < 5 || c.length > 7) return { erro: `Linha ${n}: precisa de 5 a 7 campos (ano, matéria, número, tema, dificuldade, enunciado, gabarito)` };
-    const [ano, materia, numero, tema, dif, enun = "", gab = ""] = c.map((x) => x.replace(/\r\n?/g, "\n"));
+    if (c.length < 5 || c.length > 9) return { erro: `Linha ${n}: precisa de 5 a 9 campos (ano, matéria, número, tema, dificuldade, enunciado, gabarito, fotos do enunciado, fotos do gabarito)` };
+    const [ano, materia, numero, tema, dif, enun = "", gab = "", eimg = "", gimg = ""] = c.map((x) => x.replace(/\r\n?/g, "\n"));
     if (!/^20\d\d$/.test(ano)) return { erro: `Linha ${n}: ano inválido (${ano})` };
     if (!MATERIAS.includes(materia)) return { erro: `Linha ${n}: matéria inválida (${materia}). Use: ${MATERIAS.join(", ")}` };
     if (!/^\d{1,2}$/.test(numero) || Number(numero) < 1) return { erro: `Linha ${n}: número da questão deve ser de 1 a 99` };
@@ -86,10 +87,14 @@ function validarQuestoes(bruto) {
     if ((dif === "") !== (materia === "Redação")) return { erro: `Linha ${n}: só a Redação fica sem dificuldade` };
     if (enun.length > 4000) return { erro: `Linha ${n}: enunciado passa de 4000 caracteres` };
     if (gab.length > 3000) return { erro: `Linha ${n}: gabarito passa de 3000 caracteres` };
+    for (const lista of [eimg, gimg]) {
+      const fs = lista === "" ? [] : lista.split("|");
+      if (fs.length > 6 || fs.some((x) => !/^[A-Za-z0-9._-]{1,80}\.(jpg|jpeg|png|webp|gif)$/i.test(x))) return { erro: `Linha ${n}: fotos inválidas (até 6 por campo; nomes de arquivos da pasta public/img, como 2025-fisica-q3.jpg)` };
+    }
     const chave = `${ano}|${materia}|${numero}`;
     if (vistos.has(chave)) return { erro: `Linha ${n}: repetida (${ano}, ${materia}, ${numero})` };
     vistos.add(chave);
-    saida.push([ano, materia, numero, partes.join("|"), dif, enun.trim(), gab.trim()].map(campo).join(";"));
+    saida.push([ano, materia, numero, partes.join("|"), dif, enun.trim(), gab.trim(), eimg, gimg].map(campo).join(";"));
   }
   return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
 }
@@ -113,6 +118,21 @@ function validarProvas(bruto) {
     if (vistos.has(chave)) return { erro: `Linha ${n}: repetida (${ano}, ${materia})` };
     vistos.add(chave);
     saida.push([ano, materia, url, gab].map(campo).join(";"));
+  }
+  return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
+}
+
+function validarNovos(bruto) {
+  const linhas = lerCsv(bruto);
+  if (!linhas.length || linhas[0].join(";") !== "curso") return { erro: "A primeira linha deve ser: curso" };
+  const vistos = new Set();
+  const saida = ["curso"];
+  for (let i = 1; i < linhas.length; i++) {
+    const c = linhas[i].join(";").trim();
+    if (!Object.hasOwn(CURSOS, c)) return { erro: `Linha ${i + 1}: curso desconhecido (${c})` };
+    if (vistos.has(c)) return { erro: `Linha ${i + 1}: curso repetido` };
+    vistos.add(c);
+    saida.push(campo(c));
   }
   return { texto: saida.join("\n") + "\n", linhas: saida.length - 1 };
 }
@@ -183,7 +203,7 @@ module.exports = async (req, res) => {
       if (process.env.BLOQUEAR_EDICAO === "1") return res.status(403).json({ erro: "A edição está bloqueada." });
       let texto;
       try { texto = await corpo(req); } catch (e) { return res.status(413).json({ erro: "Arquivo grande demais." }); }
-      const v = qual === "questoes" ? validarQuestoes(texto) : qual === "provas" ? validarProvas(texto) : validar(texto);
+      const v = qual === "questoes" ? validarQuestoes(texto) : qual === "provas" ? validarProvas(texto) : qual === "novos" ? validarNovos(texto) : validar(texto);
       if (v.erro) return res.status(400).json({ erro: v.erro });
       try {
         await gravar(cfg, v.texto);
@@ -201,3 +221,4 @@ module.exports = async (req, res) => {
 module.exports.validar = validar;
 module.exports.validarQuestoes = validarQuestoes;
 module.exports.validarProvas = validarProvas;
+module.exports.validarNovos = validarNovos;

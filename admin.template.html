@@ -16,6 +16,7 @@ label{display:block;font-weight:600;font-size:.85rem;min-width:0}
 input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:500;color:var(--fg);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:10px 12px}
 td input,td select{margin:0}td input{min-width:5.5rem}td:last-child{min-width:13rem}
 .tq{min-width:0}.tq td:last-child{min-width:7.5rem}.tq td input{min-width:0}
+.fotos{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.th{position:relative}.th img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff}.th .x{position:absolute;top:3px;right:3px;min-width:0;padding:0 8px;line-height:1.4}.fotos-bloco{margin-top:10px}.fotos-bloco .rot{display:block;font-weight:600;font-size:.85rem}.chk{flex-direction:row;align-items:center;gap:8px}.chk input{width:auto;margin:0}
 .qd{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}.qd summary{cursor:pointer;font-weight:600}.qd label{margin-top:10px}.temas{display:grid;gap:0;min-width:0}.temas button{margin-top:8px;justify-self:start}.qd textarea{min-height:7rem;font:inherit;font-weight:400;white-space:pre-wrap}
 textarea{min-height:16rem;font:12px/1.5 ui-monospace,monospace;white-space:pre}
 button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:12px;padding:11px 18px;background:var(--accent);color:var(--on)}
@@ -46,6 +47,14 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{fon
 <p class="muted">Corte: número com vírgula (ex.: 62,50) ou - quando não consta. Campos em branco ficam vazios. O ano pode ser novo.</p>
 <div class="acoes"><button id="salvar">Salvar</button></div>
 </form>
+
+<div class="card" id="cardn">
+<h2>Etiqueta "novo curso"</h2>
+<div class="row"><label>Curso<select id="ncurso"></select></label>
+<label class="chk"><input type="checkbox" id="nnovo"> É curso novo (mostra a etiqueta amarela "novo curso")</label></div>
+<div class="acoes"><button id="salvarn" type="button">Salvar etiqueta</button></div>
+<p class="muted" id="nlista"></p>
+</div>
 
 <form class="card" id="formq">
 <h2>Questões do Raio-X</h2>
@@ -129,23 +138,29 @@ $("salvar-csv").onclick=()=>enviar($("csv").value);
 $("copiar").onclick=()=>{$("csv").select();navigator.clipboard?.writeText($("csv").value).then(()=>aviso("CSV copiado.","ok"),()=>aviso("Copie o texto selecionado (Ctrl+C).","atencao"))};
 $("recarregar").onclick=()=>carregar();
 // ---- Questões do Raio-X: linha = {ano,materia,numero,tema,dif,enun,gab}
-const CABQ="ano;materia;numero;tema;dificuldade;enunciado;gabarito",DIFS=[["","Escolha"],["facil","Fácil"],["medio","Médio"],["dificil","Difícil"]],RED="Redação";
+const CABQ="ano;materia;numero;tema;dificuldade;enunciado;gabarito;enunciado_img;gabarito_img",DIFS=[["","Escolha"],["facil","Fácil"],["medio","Médio"],["dificil","Difícil"]],RED="Redação";
 let quest=new Map(),provas=new Map();
 function csvq(t){const R=[];let r=[],c="",q=false;t=t.replace(/^﻿/,"");for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==";"){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&t[i+1]=="\n")i++;r.push(c);c="";R.push(r);r=[]}else c+=h}if(c!==""||r.length){r.push(c);R.push(r)}return R.filter(x=>x.length>1||x[0]!=="")}
 const campo=s=>/[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
-function lerCsvQ(txt){quest=new Map();for(const [a,m,n,t="",d="",e="",g=""] of csvq(txt).slice(1))quest.set(a+"|"+m+"|"+(+n),{ano:a,materia:m,numero:+n,tema:t,dif:d,enun:e,gab:g})}
+function lerCsvQ(txt){quest=new Map();for(const [a,m,n,t="",d="",e="",g="",ei="",gi=""] of csvq(txt).slice(1))quest.set(a+"|"+m+"|"+(+n),{ano:a,materia:m,numero:+n,tema:t,dif:d,enun:e,gab:g,ei:ei.split("|").filter(Boolean),gi:gi.split("|").filter(Boolean)})}
 function gerarCsvQ(){const l=[...quest.values()].sort((p,q)=>p.ano-q.ano||MATERIAS.indexOf(p.materia)-MATERIAS.indexOf(q.materia)||p.numero-q.numero);
- return [CABQ,...l.map(r=>[r.ano,r.materia,r.numero,r.tema,r.dif,r.enun,r.gab].map(campo).join(";"))].join("\n")+"\n"}
+ return [CABQ,...l.map(r=>[r.ano,r.materia,r.numero,r.tema,r.dif,r.enun,r.gab,(r.ei||[]).join("|"),(r.gi||[]).join("|")].map(campo).join(";"))].join("\n")+"\n"}
+const NOME_FOTO=/^[A-Za-z0-9._-]{1,80}\.(jpg|jpeg|png|webp|gif)$/i;
+const listaFotos=s=>s.split(/[\s,;|]+/).map(x=>x.replace(/^\/?(public\/)?img\//,"")).filter(Boolean);
+const miniaturas=l=>l.map(n=>`<span class="th"><img src="/img/${encodeURIComponent(n)}" data-n="${esc(n)}" alt="Foto" loading="lazy"></span>`).join("");
+const blocoFotos=(n,f,rot,l)=>`<div class="fotos-bloco"><label>${rot}<input class="fin" data-fn="${n}" data-f="${f}" value="${esc(l.join(", "))}" placeholder="ex.: 2025-fisica-q${n}.jpg" autocomplete="off" spellcheck="false"></label><div class="fotos">${miniaturas(l)}</div></div>`;
 function mostrarQ(){const a=$("qano").value,m=$("qmat").value;{const P=provas.get(a+"|"+m)||{u:"",g:""};$("qlink").value=P.u;$("qgab").value=P.g}
  $("qtemas").innerHTML=[...new Set([...quest.values()].filter(r=>r.materia===m).map(r=>r.tema))].sort().map(t=>`<option value="${esc(t)}">`).join("");
- if(m===RED){const R=quest.get(a+"|"+RED+"|1")||{tema:"",enun:""};
-  $("qbloco").innerHTML=`<label>Tema da redação<input data-f="tema" value="${esc(R.tema)}" autocomplete="off"></label><label>Enunciado (proposta e textos de apoio)<textarea data-f="enun" spellcheck="false">${esc(R.enun)}</textarea></label>`;return}
+ if(m===RED){const R=quest.get(a+"|"+RED+"|1")||{tema:"",enun:"",ei:[]};
+  $("qbloco").innerHTML=`<label>Tema da redação<input data-f="tema" value="${esc(R.tema)}" autocomplete="off"></label><label>Enunciado (proposta e textos de apoio)<textarea data-f="enun" spellcheck="false">${esc(R.enun)}</textarea></label>${blocoFotos(1,"eimg","Fotos do enunciado (nomes dos arquivos, separados por vírgula)",R.ei||[])}`;return}
  const mx=Math.max(10,...[...quest.values()].filter(r=>r.ano===a&&r.materia===m).map(r=>r.numero));
- $("qbloco").innerHTML=Array.from({length:mx},(_,i)=>{const n=i+1,r=quest.get(a+"|"+m+"|"+n)||{tema:"",dif:"",enun:"",gab:""};
+ $("qbloco").innerHTML=Array.from({length:mx},(_,i)=>{const n=i+1,r=quest.get(a+"|"+m+"|"+n)||{tema:"",dif:"",enun:"",gab:"",ei:[],gi:[]};
   return `<details class="qd"${r.tema?"":""}><summary>Q${n} · <span>${esc(r.tema.split("|").join(" · ")||"vazia")}</span></summary>
 <div class="row"><div class="temas">${(r.tema?r.tema.split("|"):[""]).map(t=>`<label>Tema<input data-q="${n}" data-f="tema" value="${esc(t)}" list="qtemas" autocomplete="off"></label>`).join("")}<button type="button" class="sec mais" data-q="${n}">+ outro tema</button></div><label>Dificuldade<select data-q="${n}" data-f="dif">${DIFS.map(([v,x])=>`<option value="${v}"${v===r.dif?" selected":""}>${x}</option>`).join("")}</select></label></div>
-<label>Enunciado<textarea data-q="${n}" data-f="enun" spellcheck="false">${esc(r.enun)}</textarea></label>
-<label>Gabarito<textarea data-q="${n}" data-f="gab" spellcheck="false">${esc(r.gab)}</textarea></label></details>`}).join("")}
+<label>Enunciado (texto)<textarea data-q="${n}" data-f="enun" spellcheck="false">${esc(r.enun)}</textarea></label>
+${blocoFotos(n,"eimg","Fotos do enunciado (nomes dos arquivos, separados por vírgula)",r.ei||[])}
+<label>Gabarito (texto)<textarea data-q="${n}" data-f="gab" spellcheck="false">${esc(r.gab)}</textarea></label>
+${blocoFotos(n,"gimg","Fotos do gabarito (nomes dos arquivos, separados por vírgula)",r.gi||[])}</details>`}).join("")}
 function carregarQ(){return fetch("/api/dados?arq=questoes",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{lerCsvQ(t);$("csvq").value=gerarCsvQ();
   $("qanos").innerHTML=[...new Set([...quest.values()].map(r=>r.ano))].sort().map(a=>`<option value="${a}">`).join("");
   if(!$("qmat").options.length)$("qmat").innerHTML=MATERIAS.map(m=>`<option>${esc(m)}</option>`).join("");
@@ -164,21 +179,38 @@ $("salvarl").onclick=()=>{const a=$("qano").value.trim(),m=$("qmat").value,u=$("
  fetch("/api/dados?arq=provas",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:csv}).then(r=>r.json().catch(()=>({erro:"Resposta inesperada."})).then(j=>({ok:r.ok,j})))
   .then(({ok,j})=>{if(!ok)throw new Error(j.erro||"Erro ao salvar.");return carregarP().then(()=>aviso("Links salvos. O site já mostra a mensagem.","ok"))})
   .catch(e=>aviso(e.message||"Falha de conexão. Nada foi salvo.","erro")).finally(()=>{$("salvarl").disabled=false})};
+function fotosDe(el,f){const inp=el.querySelector(`input.fin[data-f=${f}]`);if(!inp)return[];const l=listaFotos(inp.value);
+ if(l.length>6){aviso("Máximo de 6 fotos por campo.","erro");throw 0}
+ const ruim=l.find(n=>!NOME_FOTO.test(n));if(ruim){aviso(`Nome de foto inválido: ${ruim}. Use só letras, números, ponto, hífen e sublinhado, terminando em .jpg, .png, .webp ou .gif.`,"erro");throw 0}return l}
+$("qbloco").addEventListener("input",e=>{if(!e.target.classList.contains("fin"))return;e.target.closest(".fotos-bloco").querySelector(".fotos").innerHTML=miniaturas(listaFotos(e.target.value).filter(n=>NOME_FOTO.test(n)).slice(0,6))});
+$("qbloco").addEventListener("error",e=>{if(e.target.tagName==="IMG"){const s=document.createElement("span");s.className="muted";s.textContent="não achei "+e.target.dataset.n+" (ainda não publicada?)";e.target.replaceWith(s)}},true);
 function enviarQ(texto){const b=$("salvarq"),b2=$("salvar-csvq");b.disabled=b2.disabled=true;aviso("Salvando questões...");
  return fetch("/api/dados?arq=questoes",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:texto}).then(r=>r.json().catch(()=>({erro:"Resposta inesperada."})).then(j=>({ok:r.ok,j})))
   .then(({ok,j})=>{if(!ok)throw new Error(j.erro||"Erro ao salvar.");return carregarQ().then(()=>aviso(`Questões salvas (${j.linhas}). A aba Raio-X já mostra os novos dados.`,"ok"))})
   .catch(e=>aviso(e.message||"Falha de conexão. Nada foi salvo.","erro")).finally(()=>{b.disabled=b2.disabled=false})}
 $("qano").onchange=$("qmat").onchange=mostrarQ;
-$("formq").onsubmit=e=>{e.preventDefault();const a=$("qano").value.trim(),m=$("qmat").value;
+$("formq").onsubmit=e=>{try{salvarQ(e)}catch(x){if(x!==0)throw x}};
+function salvarQ(e){e.preventDefault();const a=$("qano").value.trim(),m=$("qmat").value;
  if(!/^20\d\d$/.test(a)){aviso("Digite um ano com 4 dígitos, como 2025.","erro");return}
  const novo=new Map(quest);for(const k of [...novo.keys()])if(k.startsWith(a+"|"+m+"|"))novo.delete(k);
  const lim=s=>s.replace(/\r\n?/g,"\n").trim();
- if(m===RED){const tema=lim($("qbloco").querySelector("[data-f=tema]").value).replace(/[|;]/g,",");if(tema)novo.set(a+"|"+RED+"|1",{ano:a,materia:RED,numero:1,tema,dif:"",enun:lim($("qbloco").querySelector("[data-f=enun]").value),gab:""})}
+ if(m===RED){const tema=lim($("qbloco").querySelector("[data-f=tema]").value).replace(/[|;]/g,",");if(tema)novo.set(a+"|"+RED+"|1",{ano:a,materia:RED,numero:1,tema,dif:"",enun:lim($("qbloco").querySelector("[data-f=enun]").value),gab:"",ei:fotosDe($("qbloco"),"eimg"),gi:[]})}
  else for(const det of $("qbloco").querySelectorAll("details.qd")){const n=+det.querySelector("[data-q]").dataset.q,g=f=>det.querySelector(`[data-f=${f}]:not(.mais)`).value,tema=[...new Set([...det.querySelectorAll("input[data-f=tema]")].map(i=>lim(i.value).replace(/[|;]/g,",")).filter(Boolean))].join("|"),d=g("dif");
   if(!tema)continue;if(!d){aviso(`Escolha a dificuldade da questão ${n}.`,"erro");return}
-  novo.set(a+"|"+m+"|"+n,{ano:a,materia:m,numero:n,tema,dif:d,enun:lim(g("enun")),gab:lim(g("gab"))})}
- const antes=quest;quest=novo;const t=gerarCsvQ();quest=antes;enviarQ(t)};
+  novo.set(a+"|"+m+"|"+n,{ano:a,materia:m,numero:n,tema,dif:d,enun:lim(g("enun")),gab:lim(g("gab")),ei:fotosDe(det,"eimg"),gi:fotosDe(det,"gimg")})}
+ const antes=quest;quest=novo;const t=gerarCsvQ();quest=antes;enviarQ(t)}
 $("salvar-csvq").onclick=()=>enviarQ($("csvq").value);
 $("copiarq").onclick=()=>{$("csvq").select();navigator.clipboard?.writeText($("csvq").value).then(()=>aviso("CSV copiado.","ok"),()=>aviso("Copie o texto selecionado (Ctrl+C).","atencao"))};
-carregar();carregarQ().then(carregarP);
+// ---- Etiqueta "novo curso"
+let novos=new Set();
+$("ncurso").innerHTML=CURSOS.map(c=>`<option>${esc(c)}</option>`).join("");$("ncurso").value=$("curso").value||CURSOS[0];
+function mostrarN(){$("nnovo").checked=novos.has($("ncurso").value);$("nlista").textContent=novos.size?"Cursos marcados como novos: "+[...novos].sort((x,y)=>x.localeCompare(y,"pt")).join("; "):"Nenhum curso marcado como novo."}
+function carregarN(){return fetch("/api/dados?arq=novos",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{novos=new Set(csvq(t).slice(1).map(x=>x.join(";")));mostrarN()}).catch(()=>{})}
+$("ncurso").onchange=mostrarN;
+$("salvarn").onclick=()=>{const c=$("ncurso").value,novo=new Set(novos);$("nnovo").checked?novo.add(c):novo.delete(c);
+ const csv=["curso",...[...novo].sort().map(campo)].join("\n")+"\n";$("salvarn").disabled=true;aviso("Salvando etiqueta...");
+ fetch("/api/dados?arq=novos",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:csv}).then(r=>r.json().catch(()=>({erro:"Resposta inesperada."})).then(j=>({ok:r.ok,j})))
+  .then(({ok,j})=>{if(!ok)throw new Error(j.erro||"Erro ao salvar.");return carregarN().then(()=>aviso("Etiqueta salva. O site já mostra a mudança.","ok"))})
+  .catch(e=>aviso(e.message||"Falha de conexão. Nada foi salvo.","erro")).finally(()=>{$("salvarn").disabled=false})};
+carregar();carregarN();carregarQ().then(carregarP);
 </script>
